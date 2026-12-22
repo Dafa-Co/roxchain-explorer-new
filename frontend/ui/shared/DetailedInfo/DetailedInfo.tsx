@@ -8,7 +8,25 @@ import * as ContainerWithScrollY from 'ui/shared/ContainerWithScrollY';
 
 export const ITEM_VALUE_LINE_HEIGHT = { base: '30px', lg: '32px' };
 
+// RoxChain: 'card' (default) draws the details as a card of their own; 'plain' is for details placed inside
+// another box: no border or padding, and the values take the width that is there
+export const LayoutContext = React.createContext<'card' | 'plain'>('card');
+
 export const Container = (props: GridProps) => {
+  const layout = React.useContext(LayoutContext);
+
+  if (layout === 'plain') {
+    return (
+      <Grid
+        columnGap={ 4 }
+        rowGap={{ base: 0, lg: 2 }}
+        templateColumns={{ base: 'minmax(0, 1fr)', lg: 'max-content minmax(0, 1fr)' }}
+        textStyle="sm"
+        { ...props }
+      />
+    );
+  }
+
   return (
     <Grid
       columnGap={ 8 }

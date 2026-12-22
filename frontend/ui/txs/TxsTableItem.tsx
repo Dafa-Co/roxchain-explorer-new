@@ -20,6 +20,7 @@ import TxFee from 'ui/shared/tx/TxFee';
 import TxWatchListTags from 'ui/shared/tx/TxWatchListTags';
 import NativeCoinValue from 'ui/shared/value/NativeCoinValue';
 import TxAdditionalInfo from 'ui/txs/TxAdditionalInfo';
+import TxTransferredValue from 'ui/txs/TxTransferredValue';
 
 import TxTranslationType from './TxTranslationType';
 import TxType from './TxType';
@@ -132,7 +133,13 @@ const TxsTableItem = ({
           mode="compact"
         />
       </TableCell>
-      { !config.UI.views.tx.hiddenFields?.value && (
+      { /* RoxChain: on an address page the cell says what moved (ROX or a token), how much, and IN or OUT */ }
+      { !config.UI.views.tx.hiddenFields?.value && currentAddress && (
+        <TableCell isNumeric>
+          <TxTransferredValue tx={ tx } currentAddress={ currentAddress } isLoading={ isLoading }/>
+        </TableCell>
+      ) }
+      { !config.UI.views.tx.hiddenFields?.value && !currentAddress && (
         <TableCell isNumeric>
           <NativeCoinValue
             amount={ tx.value }

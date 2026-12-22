@@ -18,6 +18,8 @@ import TokenTransferFilter from 'ui/shared/TokenTransfer/TokenTransferFilter';
 import AddressAdvancedFilterLink from './AddressAdvancedFilterLink';
 import AddressCsvExportLink from './AddressCsvExportLink';
 import AddressTokenTransfersLocal from './AddressTokenTransfersLocal';
+import { useAddressTokenFilter } from './tokenTransfers/AddressTokenFilterContext';
+import AddressTokenTransfersTokenSelect from './tokenTransfers/AddressTokenTransfersTokenSelect';
 import useAddressTokenTransfersQuery from './useAddressTokenTransfersQuery';
 
 export const ADDRESS_TOKEN_TRANSFERS_TAB_IDS = [ 'token_transfers_local' as const, 'token_transfers_cross_chain' as const ];
@@ -58,9 +60,21 @@ const AddressTokenTransfers = ({ shouldRender = true, overloadCount, isQueryEnab
     },
   });
 
+  // RoxChain: on the address page the token is picked for the whole page (Overview box): follow it
+  const pageTokenFilter = useAddressTokenFilter();
+  const pageToken = pageTokenFilter?.token;
+  const hasPageTokenFilter = Boolean(pageTokenFilter);
+  const { onTokenFilterChange } = localQuery;
+  const appliedToken = localQuery.filters.token;
+  React.useEffect(() => {
+    if (hasPageTokenFilter && pageToken !== appliedToken) {
+      onTokenFilterChange(pageToken);
+    }
+  }, [ hasPageTokenFilter, pageToken, appliedToken, onTokenFilterChange ]);
+
   const handleTabValueChange = React.useCallback(({ value }: { value: string }) => {
     if (value === 'token_transfers_local') {
-      localQuery.setFilters({ type: [], filter: undefined });
+      localQuery.setFilters({ type: [], filter: undefined, token: undefined });
     }
   }, [ localQuery ]);
 
@@ -117,6 +131,11 @@ const AddressTokenTransfers = ({ shouldRender = true, overloadCount, isQueryEnab
       return (
         <>
           <HStack gap={ 2 }>
+            <AddressTokenTransfersTokenSelect
+              addressHash={ hash }
+              value={ localQuery.filters.token }
+              onChange={ pageTokenFilter ? pageTokenFilter.setToken : localQuery.onTokenFilterChange }
+            />
             <TokenTransferFilter
               defaultTypeFilters={ localQuery.filters.type }
               onTypeFilterChange={ localQuery.onTypeFilterChange }

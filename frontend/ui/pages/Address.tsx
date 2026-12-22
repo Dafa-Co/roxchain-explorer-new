@@ -22,7 +22,6 @@ import { NFT_TOKEN_TYPE_IDS } from 'lib/token/tokenTypes';
 import useFetchXStarScore from 'lib/xStarScore/useFetchXStarScore';
 import { ADDRESS_TABS_COUNTERS } from 'stubs/address';
 import { USER_OPS_ACCOUNT } from 'stubs/userOps';
-import RoutedTabs from 'toolkit/components/RoutedTabs/RoutedTabs';
 import Address3rdPartyWidgets from 'ui/address/Address3rdPartyWidgets';
 import useAddress3rdPartyWidgets from 'ui/address/address3rdPartyWidgets/useAddress3rdPartyWidgets';
 import AddressAccountHistory from 'ui/address/AddressAccountHistory';
@@ -36,6 +35,7 @@ import AddressInternalTxs from 'ui/address/AddressInternalTxs';
 import AddressLogs from 'ui/address/AddressLogs';
 import AddressMud from 'ui/address/AddressMud';
 import AddressMultichainInfoButton from 'ui/address/AddressMultichainInfoButton';
+import AddressOnePage from 'ui/address/AddressOnePage';
 import AddressTokens from 'ui/address/AddressTokens';
 import AddressTokenTransfers, { ADDRESS_TOKEN_TRANSFERS_TAB_IDS } from 'ui/address/AddressTokenTransfers';
 import AddressTxs, { ADDRESS_TXS_TAB_IDS } from 'ui/address/AddressTxs';
@@ -495,7 +495,8 @@ const AddressPageContent = () => {
       { !addressMetadataQuery.isPending &&
         <AddressAlerts tags={ addressMetadataQuery.data?.addresses?.[hash.toLowerCase()]?.tags }/> }
       { config.features.metasuites.isEnabled && <Box display="none" id="meta-suites__address" data-ready={ !isLoading }/> }
-      <RoutedTabs tabs={ tabs } isLoading={ isTabsLoading }/>
+      { /* RoxChain: one page instead of tabs */ }
+      <AddressOnePage tabs={ tabs } hash={ hash } isLoading={ isTabsLoading }/>
     </>
   );
 };

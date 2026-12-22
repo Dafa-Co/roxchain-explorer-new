@@ -16,6 +16,8 @@ import useQueryWithPages from 'ui/shared/pagination/useQueryWithPages';
 export type Filters = {
   type: Array<TokenType>;
   filter: AddressFromToFilter | undefined;
+  // RoxChain: address of one token, to list only its transfers
+  token?: string;
 };
 
 const getAddressFilterValue = (getFilterValueFromQuery<AddressFromToFilter>).bind(null, AddressFromToFilterValues);
@@ -29,6 +31,7 @@ const getFilters = (query: Record<string, string | Array<string> | undefined>, c
   const chainConfig = multichainConfig()?.chains.find(chain => chain.id === currentChainId);
 
   return {
+    token: getQueryParamString(query.token) || undefined,
     filter: getAddressFilterValue(filterParam),
     type: getFilterValuesFromQuery(
       Object.keys(getTokenTypes(false, chainConfig?.app_config)),
@@ -83,11 +86,17 @@ export default function useAddressTokenTransfersQuery({ currentAddress, enabled,
     setFilters((prevState) => ({ ...prevState, filter: filterVal }));
   }, [ filters, query ]);
 
+  const onTokenFilterChange = React.useCallback((nextValue: string | undefined) => {
+    query.onFilterChange({ ...filters, token: nextValue });
+    setFilters((prevState) => ({ ...prevState, token: nextValue }));
+  }, [ filters, query ]);
+
   return React.useMemo(() => ({
     query,
     filters,
     setFilters,
     onTypeFilterChange,
     onAddressFilterChange,
-  }), [ query, filters, setFilters, onTypeFilterChange, onAddressFilterChange ]);
+    onTokenFilterChange,
+  }), [ query, filters, setFilters, onTypeFilterChange, onAddressFilterChange, onTokenFilterChange ]);
 }
