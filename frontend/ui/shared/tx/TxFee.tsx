@@ -49,7 +49,9 @@ const TxFee = ({ tx, accuracy, accuracyUsd, loading, noSymbol: noSymbolProp, noU
   }
 
   const noSymbol = noSymbolProp || config.UI.views.tx.hiddenFields?.fee_currency;
-  const exchangeRate = 'exchange_rate' in tx ? tx.exchange_rate : null;
+  // RoxChain: no price feed, the native coin has a fixed USD price
+  const fixedUsdPrice = config.chain.currency.fixedUsdPrice ? String(config.chain.currency.fixedUsdPrice) : null;
+  const exchangeRate = ('exchange_rate' in tx ? tx.exchange_rate : null) || fixedUsdPrice;
   const historicalExchangeRate = 'historic_exchange_rate' in tx ? tx.historic_exchange_rate : null;
 
   return (

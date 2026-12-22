@@ -18,13 +18,16 @@ const NavSection = ({ item, isCollapsed, onClick }: Props) => {
   const links = item.subItems.flat();
 
   return (
-    <Box as="li" listStyleType="none" w="100%" _notFirst={{ mt: 4 }}>
+    <Box as="li" listStyleType="none" w="100%" _notFirst={{ mt: 5 }}>
       <Text
         display={{ base: 'block', lg: isExpanded ? 'block' : 'none', xl: isCollapsed ? 'none' : 'block' }}
-        px={ 2 }
-        mb={ 1 }
-        textStyle="xs"
+        px={ 3 }
+        mb={ 2 }
+        fontSize="11px"
+        lineHeight="16px"
         fontWeight={ 600 }
+        letterSpacing="0.08em"
+        textTransform="uppercase"
         color="text.secondary"
         whiteSpace="nowrap"
       >

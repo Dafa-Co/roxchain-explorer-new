@@ -15,6 +15,13 @@ export const Container = (props: GridProps) => {
       rowGap={{ base: 0, lg: 3 }}
       templateColumns={{ base: 'minmax(0, 1fr)', lg: 'max-content minmax(728px, auto)' }}
       textStyle={{ base: 'sm', lg: 'md' }}
+      borderWidth={{ base: 0, lg: '1px' }}
+      borderColor="border.divider"
+      borderRadius="lg"
+      bgColor={{ base: 'transparent', lg: 'bg.card' }}
+      boxShadow={{ base: 'none', lg: 'size.sm', _dark: 'none' }}
+      px={{ base: 0, lg: 6 }}
+      py={{ base: 0, lg: 5 }}
       { ...props }
     />
   );
@@ -44,7 +51,7 @@ export const ItemLabel = ({ hint, children, isLoading, id, hasScroll, ...rest }:
     >
       <Flex columnGap={{ base: 1, lg: 2 }} alignItems="flex-start" w="100%">
         { hint && <Hint label={ hint } isLoading={ isLoading } my={{ base: '5px', lg: '6px' }}/> }
-        <Skeleton loading={ isLoading } fontWeight={{ base: 700, lg: 500 }} py={{ base: '5px', lg: '4px' }} flexGrow={ 1 }>
+        <Skeleton loading={ isLoading } fontWeight={{ base: 700, lg: 500 }} color={{ lg: 'text.secondary' }} py={{ base: '5px', lg: '4px' }} flexGrow={ 1 }>
           { children }
           { hasScroll && <ItemLabelScrollText/> }
         </Skeleton>

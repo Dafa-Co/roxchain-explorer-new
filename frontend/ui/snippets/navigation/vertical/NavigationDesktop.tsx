@@ -56,8 +56,9 @@ const NavigationDesktop = () => {
       alignItems="stretch"
       borderRight="1px solid"
       borderColor="border.divider"
-      px={{ lg: isExpanded ? 6 : 4, xl: isCollapsed ? 4 : 6 }}
-      pt={ 12 }
+      bgColor={{ _light: 'gray.50', _dark: 'whiteAlpha.50' }}
+      px={{ lg: isExpanded ? 5 : 4, xl: isCollapsed ? 4 : 5 }}
+      pt={ 8 }
       pb={ 6 }
       width={{ lg: isExpanded ? '260px' : '92px', xl: isCollapsed ? '92px' : '260px' }}
       onClick={ handleContainerClick }
@@ -87,7 +88,7 @@ const NavigationDesktop = () => {
           <NetworkIcon/>
         </Box>
       </Box>
-      <Box as="nav" mt={ 6 } w="100%">
+      <Box as="nav" mt={ 8 } w="100%">
         <VStack as="ul" gap="1" alignItems="flex-start">
           { mainNavItems.map((item) => {
             if (isGroupItem(item)) {
@@ -120,7 +121,7 @@ const NavigationDesktop = () => {
         transform={{ lg: isExpanded ? 'rotate(0)' : 'rotate(180deg)', xl: isCollapsed ? 'rotate(180deg)' : 'rotate(0)' }}
         transformOrigin="center"
         position="absolute"
-        top="104px"
+        top="88px"
         left={{ lg: isExpanded ? '247px' : '80px', xl: isCollapsed ? '80px' : '247px' }}
         cursor="pointer"
         onClick={ handleTogglerClick }

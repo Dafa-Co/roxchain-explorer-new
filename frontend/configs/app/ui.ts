@@ -55,6 +55,8 @@ const UI = Object.freeze({
     highlightedRoutes,
     otherLinks: parseEnvJson<Array<NavItemExternal>>(getEnvValue('NEXT_PUBLIC_OTHER_LINKS')) || [],
     layout: (getEnvValue('NEXT_PUBLIC_NAVIGATION_LAYOUT') || 'vertical') as NavigationLayout,
+    // RoxChain: pages left out of the menus (the pages themselves stay reachable by their address)
+    hiddenPages: parseEnvJson<Array<string>>(getEnvValue('NEXT_PUBLIC_NAVIGATION_HIDDEN_PAGES')) || [],
     promoBanner: navigationPromoBanner,
   },
   featuredNetworks: {

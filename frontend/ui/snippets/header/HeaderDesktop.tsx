@@ -12,6 +12,11 @@ type Props = {
 
 const HeaderDesktop = ({ renderSearchBar }: Props) => {
 
+  // RoxChain: with the header layout the search field is in the header, except on pages that bring their own
+  if (config.UI.navigation.layout === 'horizontal' && !renderSearchBar) {
+    return null;
+  }
+
   const searchBar = renderSearchBar ? renderSearchBar() : <SearchBar/>;
 
   return (

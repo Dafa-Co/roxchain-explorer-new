@@ -282,7 +282,7 @@ const AddressPageContent = () => {
         title: 'Coin balance history',
         component: <AddressCoinBalance shouldRender={ !isTabsLoading } isQueryEnabled={ areQueriesEnabled }/>,
       },
-      addressTabsCountersQuery.data?.validations_count ?
+      addressTabsCountersQuery.data?.validations_count && !config.UI.views.block.hiddenFields?.miner ?
         {
           id: 'blocks_validated',
           title: `Blocks ${ getNetworkValidationActionText() }`,

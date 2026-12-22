@@ -311,19 +311,25 @@ export default function useNavItems(): ReturnType {
       };
     })();
 
+    // RoxChain: pages listed in NEXT_PUBLIC_NAVIGATION_HIDDEN_PAGES are left out of the menus; a group left empty is dropped
+    const hiddenPages = config.UI.navigation.hiddenPages;
+    const isVisible = (item: NavItem) => !(isInternalItem(item) && hiddenPages.includes(item.nextRoute.pathname));
+    const visibleBlockchainNavItems = blockchainNavItems.flat().filter(isVisible);
+    const visibleTokensNavItems = tokensNavItems.filter(isVisible);
+
     const mainNavItems: ReturnType['mainNavItems'] = [
-      {
+      visibleBlockchainNavItems.length > 0 ? {
         text: 'Blockchain',
         icon: 'navigation/blockchain',
         isActive: blockchainNavItems.flat().some(item => isInternalItem(item) && item.isActive),
-        subItems: blockchainNavItems,
-      },
-      {
+        subItems: hiddenPages.length > 0 ? visibleBlockchainNavItems : blockchainNavItems,
+      } : null,
+      visibleTokensNavItems.length > 0 ? {
         text: 'Tokens',
         icon: 'navigation/tokens',
         isActive: tokensNavItems.flat().some(item => isInternalItem(item) && item.isActive),
-        subItems: tokensNavItems,
-      },
+        subItems: visibleTokensNavItems,
+      } : null,
       marketplaceFeature.isEnabled ? {
         text: marketplaceFeature.titles.menu_item,
         nextRoute: { pathname: '/apps' as const },

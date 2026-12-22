@@ -9,7 +9,7 @@ const DEFAULT_THEME_COLORS = {
       // so we use hex values instead
       // but it is not the case for other colors
       _light: { value: '#FFFFFF' }, // colors.white
-      _dark: { value: '#101112' }, // colors.black
+      _dark: { value: '#0A0F1C' }, // colors.black
     },
   },
   text: {
@@ -23,8 +23,8 @@ const DEFAULT_THEME_COLORS = {
     },
   },
   hover: {
-    _light: { value: '{colors.blue.400}' },
-    _dark: { value: '{colors.blue.400}' },
+    _light: { value: '{colors.blue.500}' },
+    _dark: { value: '{colors.blue.200}' },
   },
   selected: {
     control: {
@@ -39,7 +39,7 @@ const DEFAULT_THEME_COLORS = {
     },
     option: {
       bg: {
-        _light: { value: '{colors.blue.500}' },
+        _light: { value: '{colors.blue.800}' },
         _dark: { value: '{colors.blue.500}' },
       },
     },
@@ -56,8 +56,8 @@ const DEFAULT_THEME_COLORS = {
   },
   button: {
     primary: {
-      _light: { value: '{colors.blue.600}' },
-      _dark: { value: '{colors.blue.600}' },
+      _light: { value: '{colors.blue.800}' },
+      _dark: { value: '{colors.blue.500}' },
       text: {
         _light: { value: '{colors.white}' },
         _dark: { value: '{colors.white}' },
@@ -77,12 +77,12 @@ const DEFAULT_THEME_COLORS = {
     },
     gradient: {
       start: {
-        _light: { value: 'rgba(144, 205, 244, 0.3)' }, // blue.200 with opacity 0.3
-        _dark: { value: 'rgba(144, 205, 244, 0.3)' }, // blue.200 with opacity 0.3
+        _light: { value: 'rgba(56, 106, 222, 0.3)' }, // blue.500 with opacity 0.3
+        _dark: { value: 'rgba(56, 106, 222, 0.3)' }, // blue.500 with opacity 0.3
       },
       stop: {
-        _light: { value: 'rgba(144, 205, 244, 0)' }, // blue.200 with opacity 0
-        _dark: { value: 'rgba(144, 205, 244, 0)' }, // blue.200 with opacity 0
+        _light: { value: 'rgba(56, 106, 222, 0)' }, // blue.500 with opacity 0
+        _dark: { value: 'rgba(56, 106, 222, 0)' }, // blue.500 with opacity 0
       },
     },
   },
@@ -90,26 +90,26 @@ const DEFAULT_THEME_COLORS = {
     bg: {
       selected: {
         _light: { value: '{colors.blue.50}' },
-        _dark: { value: '{colors.gray.800}' },
+        _dark: { value: 'rgba(56, 106, 222, 0.18)' }, // blue.500 with opacity 0.18
       },
     },
     text: {
       selected: {
-        _light: { value: '{colors.blue.700}' },
-        _dark: { value: '{colors.gray.50}' },
+        _light: { value: '{colors.blue.800}' },
+        _dark: { value: '{colors.white}' },
       },
     },
   },
   stats: {
     bg: {
-      _light: { value: '{colors.gray.50}' },
-      _dark: { value: '{colors.whiteAlpha.100}' },
+      _light: { value: '{colors.white}' },
+      _dark: { value: '{colors.whiteAlpha.50}' },
     },
   },
   topbar: {
     bg: {
-      _light: { value: '{colors.gray.50}' },
-      _dark: { value: '{colors.whiteAlpha.100}' },
+      _light: { value: '{colors.white}' },
+      _dark: { value: '{colors.whiteAlpha.50}' },
     },
   },
   tabs: {
@@ -137,16 +137,17 @@ const colors = {
     '900': { value: '#1C4532' },
   },
   blue: {
-    '50': { value: '#EBF8FF' },
-    '100': { value: '#BEE3F8' },
-    '200': { value: '#90CDF4' },
-    '300': { value: '#63B3ED' },
-    '400': { value: '#4299E1' },
-    '500': { value: '#3182CE' },
-    '600': { value: '#2B6CB0' },
-    '700': { value: '#2C5282' },
-    '800': { value: '#2A4365' },
-    '900': { value: '#1A365D' },
+    // RoxChain primary blues (same scale as roxchain.io / roxcustody.com)
+    '50': { value: '#EBF0FC' },
+    '100': { value: '#C1D1F5' },
+    '200': { value: '#A3BAF0' },
+    '300': { value: '#7A9BE9' },
+    '400': { value: '#6088E5' },
+    '500': { value: '#386ADE' },
+    '600': { value: '#2F5BC4' },
+    '700': { value: '#284B9E' },
+    '800': { value: '#103070' },
+    '900': { value: '#0C2354' },
   },
   red: {
     '50': { value: '#FFF5F5' },
@@ -185,16 +186,17 @@ const colors = {
     '900': { value: '#5F370E' },
   },
   gray: {
-    '50': { value: '#F7FAFC' },
-    '100': { value: '#EDF2F7' },
-    '200': { value: '#E2E8F0' },
-    '300': { value: '#CBD5E0' },
-    '400': { value: '#A0AEC0' },
-    '500': { value: '#718096' },
-    '600': { value: '#4A5568' },
-    '700': { value: '#2D3748' },
-    '800': { value: '#1A202C' },
-    '900': { value: '#171923' },
+    // RoxChain cool neutrals
+    '50': { value: '#F7F9FC' },
+    '100': { value: '#EEF2F8' },
+    '200': { value: '#DCE2EC' },
+    '300': { value: '#C9D0DA' },
+    '400': { value: '#9AA3B0' },
+    '500': { value: '#596375' },
+    '600': { value: '#475062' },
+    '700': { value: '#2A3345' },
+    '800': { value: '#161E2E' },
+    '900': { value: '#0F1626' },
   },
   teal: {
     '50': { value: '#E6FFFA' },
@@ -244,7 +246,7 @@ const colors = {
     '800': { value: '#702459' },
     '900': { value: '#521B41' },
   },
-  black: { value: '#101112' },
+  black: { value: '#0A0F1C' },
   white: { value: '#ffffff' },
   whiteAlpha: {
     '50': { value: 'RGBA(255, 255, 255, 0.04)' },
@@ -259,16 +261,16 @@ const colors = {
     '900': { value: 'RGBA(255, 255, 255, 0.92)' },
   },
   blackAlpha: {
-    '50': { value: 'RGBA(16, 17, 18, 0.04)' },
-    '100': { value: 'RGBA(16, 17, 18, 0.06)' },
-    '200': { value: 'RGBA(16, 17, 18, 0.08)' },
-    '300': { value: 'RGBA(16, 17, 18, 0.16)' },
-    '400': { value: 'RGBA(16, 17, 18, 0.24)' },
-    '500': { value: 'RGBA(16, 17, 18, 0.36)' },
-    '600': { value: 'RGBA(16, 17, 18, 0.48)' },
-    '700': { value: 'RGBA(16, 17, 18, 0.64)' },
-    '800': { value: 'RGBA(16, 17, 18, 0.80)' },
-    '900': { value: 'RGBA(16, 17, 18, 0.92)' },
+    '50': { value: 'RGBA(8, 15, 35, 0.04)' },
+    '100': { value: 'RGBA(8, 15, 35, 0.06)' },
+    '200': { value: 'RGBA(8, 15, 35, 0.08)' },
+    '300': { value: 'RGBA(8, 15, 35, 0.16)' },
+    '400': { value: 'RGBA(8, 15, 35, 0.24)' },
+    '500': { value: 'RGBA(8, 15, 35, 0.36)' },
+    '600': { value: 'RGBA(8, 15, 35, 0.48)' },
+    '700': { value: 'RGBA(8, 15, 35, 0.64)' },
+    '800': { value: 'RGBA(8, 15, 35, 0.80)' },
+    '900': { value: 'RGBA(8, 15, 35, 0.92)' },
   },
 
   // BRAND COLORS

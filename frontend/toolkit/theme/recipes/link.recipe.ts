@@ -56,6 +56,7 @@ export const recipe = defineRecipe({
         _hover: {
           color: 'link.navigation.fg.hover',
           textDecoration: 'none',
+          bg: 'link.navigation.bg.hover',
         },
         _selected: {
           color: 'link.navigation.fg.selected',

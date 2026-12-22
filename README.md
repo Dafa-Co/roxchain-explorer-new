@@ -36,7 +36,27 @@ Other consequences:
   - Removed: all ads and sponsored banners, the page-view tracking call to Blockscout, the API docs page, the contract verification pages, the "Other" menu and the "Add network" button.
   - Sidebar groups are listed in place (heading + links) instead of fly-out menus.
   - Unit names come from settings (`bitrox` / `Gbitrox` instead of wei / Gwei).
-  - New settings: `NEXT_PUBLIC_HOMEPAGE_HERO_TITLE`, `NEXT_PUBLIC_NETWORK_TESTNET_LABEL`, `NEXT_PUBLIC_NETWORK_BLOCK_PERIOD_SECONDS`.
+  - New settings: `NEXT_PUBLIC_HOMEPAGE_HERO_TITLE`, `NEXT_PUBLIC_NETWORK_TESTNET_LABEL`, `NEXT_PUBLIC_NETWORK_BLOCK_PERIOD_SECONDS`, `NEXT_PUBLIC_NETWORK_CURRENCY_FIXED_USD_PRICE` (fixed coin price, `1` = 1 ROX is 1 USD; fees are shown in USD with it), the home page stat `avg_tx_fee` in `NEXT_PUBLIC_HOMEPAGE_STATS`, and `NEXT_PUBLIC_NAVIGATION_HIDDEN_PAGES` (pages left out of the menus).
+  - RoxChain design (see [Design](#design)): colours, fonts and the home page banner are part of the theme, not of the env files.
+  - No side menu: one header with the logo, the search and the settings (`NEXT_PUBLIC_NAVIGATION_LAYOUT=horizontal`).
+  - Home page: live block feed (a new row every block) and live latest transactions, both scrollable lists that render only the rows in view; live "Total blocks" counter, block time and transaction fee tiles; a daily transactions bar chart whose last bar is today, counted live; a transaction types donut chart of today's transactions. Nothing needs a page reload.
+  - Settings menu: only the Light and Dark themes; the address settings are removed.
+  - Footer: "RoxChain is a product of" with the Rox Custody logo.
+  - Hidden for now, through settings: the validator of each block (`"miner"` in `NEXT_PUBLIC_VIEWS_BLOCK_HIDDEN_FIELDS`), the Top accounts page (`NEXT_PUBLIC_VIEWS_ADDRESS_HIDDEN_VIEWS`), the "Wallet addresses" and "Total transactions" tiles (left out of `NEXT_PUBLIC_HOMEPAGE_STATS`), and every page link of the menus (`NEXT_PUBLIC_NAVIGATION_HIDDEN_PAGES`; the pages still open by their address). Change those values to show them again.
+  - **A deployment only gets all of this with the matching settings**: compare its frontend settings with `deploy/devnet/frontend.env`. In particular, remove `NEXT_PUBLIC_COLOR_THEME_OVERRIDES` and `NEXT_PUBLIC_HOMEPAGE_HERO_BANNER_CONFIG` (they replace the theme's colours and banner), and serve the new logo files from `local/branding/`.
+
+## Design
+
+The RoxChain look is defined in `frontend/toolkit/theme/`:
+
+- `foundations/colors.ts`: the RoxChain blue scale (`#386ADE` main blue, `#103070` navy, same as roxchain.io), cool grey neutrals and the dark background.
+- Light mode: a softly tinted page (`bg.canvas`) with white panels (`bg.card`) on top; dark mode uses one background.
+- `foundations/typography.ts`: Space Grotesk for headings, Inter for text.
+- `foundations/semanticTokens.ts` and `recipes/`: tables, links, navigation.
+
+The logo in `local/branding/roxchain-logo.svg` (and `-dark`) is the official RoxChain lockup; the square icon is used on mobile and for the favicon.
+
+To work on the design without Docker, run `local/run-frontend-design.sh`: the frontend runs on http://localhost:3000 with hot reload and reads data from a deployed explorer API, currently the main network (settings in `local/envs/frontend.design.env`).
 
 ## Running locally
 

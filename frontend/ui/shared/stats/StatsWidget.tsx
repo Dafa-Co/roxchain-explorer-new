@@ -25,6 +25,8 @@ export type Props = {
   href?: Route;
   icon?: IconName;
   isFallback?: boolean;
+  // RoxChain: small line under the value
+  caption?: React.ReactNode;
 };
 
 const Container = ({ href, children, className }: { href?: Route; children: React.JSX.Element; className?: string }) => {
@@ -54,6 +56,7 @@ const StatsWidget = ({
   period,
   href,
   isFallback,
+  caption,
 }: Props) => {
   return (
     <Container href={ !isLoading ? href : undefined } className={ href ? className : undefined }>
@@ -61,20 +64,29 @@ const StatsWidget = ({
         className={ href ? undefined : className }
         alignItems="center"
         bgColor={ isLoading ? { _light: 'blackAlpha.50', _dark: 'whiteAlpha.50' } : { _light: 'theme.stats.bg._light', _dark: 'theme.stats.bg._dark' } }
-        p={ 3 }
-        borderRadius="base"
+        borderWidth="1px"
+        borderColor="border.divider"
+        boxShadow={{ _light: 'size.sm' }}
+        px={{ base: 3, lg: 4 }}
+        py={{ base: 3, lg: '14px' }}
+        borderRadius="md"
         justifyContent="space-between"
-        columnGap={ 2 }
+        columnGap={ 3 }
         w="100%"
         h="100%"
+        transitionProperty="border-color"
+        transitionDuration="normal"
+        _hover={ href && !isLoading ? { borderColor: 'hover' } : undefined }
       >
         { icon && (
           <IconSvg
             name={ icon }
-            p={ 2 }
-            boxSize="40px"
+            p="10px"
+            boxSize="44px"
             isLoading={ isLoading }
             borderRadius="base"
+            color={{ _light: 'blue.600', _dark: 'blue.200' }}
+            bgColor={ isLoading ? undefined : { _light: 'blue.50', _dark: 'whiteAlpha.100' } }
             display={{ base: 'none', lg: 'block' }}
             flexShrink={ 0 }
             opacity={ isFallback && !isLoading ? 'control.disabled' : 1 }
@@ -83,7 +95,7 @@ const StatsWidget = ({
         <Box
           w={{
             base: `calc(100% - ${ hint ? '24px' : '0px' })`,
-            lg: `calc(100% - ${ icon ? '48px' : '0px' } - ${ hint ? '24px' : '0px' })`,
+            lg: `calc(100% - ${ icon ? '56px' : '0px' } - ${ hint ? '24px' : '0px' })`,
           }}
         >
           <Skeleton
@@ -98,8 +110,9 @@ const StatsWidget = ({
             loading={ isLoading }
             display="flex"
             alignItems="baseline"
-            fontWeight={ 500 }
-            textStyle="heading.md"
+            fontWeight={ 600 }
+            textStyle={{ base: 'heading.md', lg: 'heading.lg' }}
+            mt="2px"
             opacity={ isFallback && !isLoading ? 'control.disabled' : 1 }
           >
             { valuePrefix && <chakra.span whiteSpace="pre">{ valuePrefix }</chakra.span> }
@@ -119,6 +132,11 @@ const StatsWidget = ({
             ) }
             { period && <Text color="text.secondary" textStyle="xs" fontWeight={ 400 } ml={ 1 }>({ period })</Text> }
           </Skeleton>
+          { caption && (
+            <Skeleton loading={ isLoading } color="text.secondary" textStyle="xs" mt="2px" w="fit-content" maxW="100%" truncate>
+              <span>{ caption }</span>
+            </Skeleton>
+          ) }
         </Box>
         { typeof hint === 'string' ? (
           <Skeleton loading={ isLoading } alignSelf="center" borderRadius="base" flexShrink={ 0 }>

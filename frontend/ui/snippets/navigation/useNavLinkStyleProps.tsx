@@ -19,6 +19,7 @@ export default function useNavLinkStyleProps({ isExpanded, isCollapsed, isActive
     textProps: {
       variant: 'inherit',
       fontSize: 'sm',
+      fontWeight: isActive ? 600 : 500,
       lineHeight: '20px',
       opacity: { base: '1', lg: isExpanded ? '1' : '0', xl: isCollapsed ? '0' : '1' },
       transitionProperty: 'opacity',

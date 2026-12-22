@@ -15,7 +15,17 @@ const TopBar = () => {
 
   return (
     // not ideal if scrollbar is visible, but better than having a horizontal scroll
-    <Box bgColor={{ _light: 'theme.topbar.bg._light', _dark: 'theme.topbar.bg._dark' }} position="sticky" left={ 0 } width="100%" maxWidth="100vw">
+    <Box
+      bgColor={{ _light: 'theme.topbar.bg._light', _dark: 'theme.topbar.bg._dark' }}
+      borderBottomWidth="1px"
+      borderColor="border.divider"
+      // RoxChain: with the header layout the badge and the settings are in the header on desktop
+      display={{ base: 'block', lg: config.UI.navigation.layout === 'horizontal' ? 'none' : 'block' }}
+      position="sticky"
+      left={ 0 }
+      width="100%"
+      maxWidth="100vw"
+    >
       <Flex
         py={ 2 }
         px={{ base: 3, lg: 6 }}

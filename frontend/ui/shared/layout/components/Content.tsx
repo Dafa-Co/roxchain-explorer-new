@@ -1,6 +1,8 @@
 import { Box, chakra } from '@chakra-ui/react';
 import React from 'react';
 
+import config from 'configs/app';
+
 interface Props {
   className?: string;
   children: React.ReactNode;
@@ -8,7 +10,7 @@ interface Props {
 
 const Content = ({ children, className }: Props) => {
   return (
-    <Box pt={{ base: 0, lg: 6 }} as="main" flexGrow={ 1 } className={ className }>
+    <Box pt={{ base: 0, lg: config.UI.navigation.layout === 'horizontal' ? 2 : 6 }} as="main" flexGrow={ 1 } className={ className }>
       { children }
     </Box>
   );

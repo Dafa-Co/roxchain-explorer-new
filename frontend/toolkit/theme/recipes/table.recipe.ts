@@ -31,6 +31,11 @@ export const recipe = defineSlotRecipe({
         columnHeader: {
           color: 'table.header.fg',
           backgroundColor: 'table.header.bg',
+          fontSize: 'xs',
+          fontWeight: 'semibold',
+          letterSpacing: '0.02em',
+          borderBottomWidth: '1px',
+          borderColor: 'border.divider',
           _first: {
             borderTopLeftRadius: '8px',
           },
@@ -44,6 +49,11 @@ export const recipe = defineSlotRecipe({
         },
         row: {
           bg: 'bg.primary',
+          transitionProperty: 'background-color',
+          transitionDuration: 'fast',
+          '&:has(td):hover': {
+            bg: 'table.row.hover',
+          },
         },
       },
     },
@@ -55,7 +65,7 @@ export const recipe = defineSlotRecipe({
         },
         columnHeader: {
           px: '6px',
-          py: '10px',
+          py: '12px',
           _first: {
             pl: 3,
           },

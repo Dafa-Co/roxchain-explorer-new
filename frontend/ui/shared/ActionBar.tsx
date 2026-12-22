@@ -23,7 +23,7 @@ const ActionBar = ({ children, className, showShadow }: Props) => {
   return (
     <Flex
       className={ className }
-      backgroundColor="bg.primary"
+      backgroundColor="bg.canvas"
       pt={ 6 }
       mt={ -6 }
       pb={{ base: 6, lg: 3 }}
