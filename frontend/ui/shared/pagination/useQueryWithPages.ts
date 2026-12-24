@@ -19,6 +19,8 @@ import { useMultichainContext } from 'lib/contexts/multichain';
 import getChainValueFromQuery from 'lib/multichain/getChainValueFromQuery';
 import getQueryParamString from 'lib/router/getQueryParamString';
 
+import ScrollTargetContext from './ScrollTargetContext';
+
 type NextPageParams = Record<string, unknown>;
 
 export interface Params<Resource extends PaginatedResourceName> {
@@ -115,12 +117,16 @@ export default function useQueryWithPages<Resource extends PaginatedResourceName
   const isMounted = React.useRef(false);
   const queryParams = { ...pageParams[page], ...filters, ...sorting, ...queryParamsFromProps };
 
+  // RoxChain: the section of the page the list is in, if any (see ScrollTargetContext)
+  const scrollTarget = React.useContext(ScrollTargetContext);
+
   const scrollToTop = useCallback(() => {
     if (noScroll) {
       return;
     }
-    scrollRef?.current ? scrollRef.current.scrollIntoView(true) : animateScroll.scrollToTop({ duration: 0 });
-  }, [ scrollRef, noScroll ]);
+    const target = scrollRef?.current ?? scrollTarget?.current;
+    target ? target.scrollIntoView(true) : animateScroll.scrollToTop({ duration: 0 });
+  }, [ scrollRef, scrollTarget, noScroll ]);
 
   const queryResult = useApiQuery(resourceName, {
     pathParams,

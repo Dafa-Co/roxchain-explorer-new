@@ -23,7 +23,7 @@ const semanticTokens: ThemingConfig['semanticTokens'] = {
     // GLOBAL
     global: {
       body: {
-        bg: { value: '{colors.bg.primary}' },
+        bg: { value: '{colors.bg.canvas}' },
         fg: { value: '{colors.text.primary}' },
       },
       mark: {
@@ -33,13 +33,13 @@ const semanticTokens: ThemingConfig['semanticTokens'] = {
         thumb: { value: { _light: '{colors.blackAlpha.300}', _dark: '{colors.whiteAlpha.300}' } },
       },
       selection: {
-        bg: { value: { _light: '#E3CFE7', _dark: '#754B7D' } },
+        bg: { value: { _light: '{colors.blue.100}', _dark: '{colors.blue.700}' } },
       },
     },
 
     // FOUNDATIONS
     heading: {
-      DEFAULT: { value: { _light: '{colors.blackAlpha.800}', _dark: '{colors.whiteAlpha.800}' } },
+      DEFAULT: { value: { _light: '{colors.blue.900}', _dark: '{colors.whiteAlpha.900}' } },
     },
     text: {
       primary: { value: { _light: '{colors.theme.text.primary._light}', _dark: '{colors.theme.text.primary._dark}' } },
@@ -49,9 +49,13 @@ const semanticTokens: ThemingConfig['semanticTokens'] = {
     },
     bg: {
       primary: { value: { _light: '{colors.theme.bg.primary._light}', _dark: '{colors.theme.bg.primary._dark}' } },
+      // RoxChain: the page itself is softly tinted in light mode, panels ("cards") are white on top of it;
+      // dark mode keeps one background for both
+      canvas: { value: { _light: '#F2F5FA', _dark: '{colors.theme.bg.primary._dark}' } },
+      card: { value: { _light: '{colors.white}', _dark: 'transparent' } },
     },
     border: {
-      divider: { value: { _light: '{colors.blackAlpha.100}', _dark: '{colors.whiteAlpha.100}' } },
+      divider: { value: { _light: '{colors.gray.200}', _dark: '{colors.whiteAlpha.200}' } },
       error: { value: '{colors.red.500}' },
     },
     icon: {
@@ -197,12 +201,13 @@ const semanticTokens: ThemingConfig['semanticTokens'] = {
         fg: {
           DEFAULT: { value: '{colors.text.primary}' },
           selected: { value: { _light: '{colors.theme.navigation.text.selected._light}', _dark: '{colors.theme.navigation.text.selected._dark}' } },
-          hover: { value: { _light: '{colors.hover}' } },
-          active: { value: { _light: '{colors.hover}' } },
+          hover: { value: '{colors.hover}' },
+          active: { value: '{colors.hover}' },
         },
         bg: {
           selected: { value: { _light: '{colors.theme.navigation.bg.selected._light}', _dark: '{colors.theme.navigation.bg.selected._dark}' } },
           group: { value: { _light: '{colors.white}', _dark: '{colors.black}' } },
+          hover: { value: { _light: '{colors.blackAlpha.50}', _dark: '{colors.whiteAlpha.50}' } },
         },
       },
       menu: {
@@ -271,7 +276,7 @@ const semanticTokens: ThemingConfig['semanticTokens'] = {
       bg: {
         info: { value: { _light: '{colors.blackAlpha.50}', _dark: '{colors.whiteAlpha.100}' } },
         warning: { value: { _light: '{colors.orange.100}', _dark: '{colors.orange.800/44}' } },
-        warning_table: { value: { _light: '{colors.orange.50}', _dark: '{colors.orange.800/44}' } },
+        warning_table: { value: { _light: '{colors.blue.50}', _dark: '{colors.blue.500/16}' } },
         success: { value: { _light: '{colors.green.100}', _dark: '{colors.green.900}' } },
         error: { value: { _light: '{colors.red.100}', _dark: '{colors.red.900}' } },
       },
@@ -473,8 +478,11 @@ const semanticTokens: ThemingConfig['semanticTokens'] = {
     },
     table: {
       header: {
-        bg: { value: { _light: '{colors.blackAlpha.100}', _dark: '{colors.whiteAlpha.200}' } },
-        fg: { value: { _light: '{colors.blackAlpha.700}', _dark: '{colors.whiteAlpha.700}' } },
+        bg: { value: { _light: '{colors.white}', _dark: '{colors.whiteAlpha.50}' } },
+        fg: { value: { _light: '{colors.gray.500}', _dark: '{colors.gray.400}' } },
+      },
+      row: {
+        hover: { value: { _light: '{colors.gray.50}', _dark: '{colors.gray.900}' } },
       },
     },
     checkbox: {

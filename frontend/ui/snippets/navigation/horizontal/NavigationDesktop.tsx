@@ -1,64 +1,68 @@
-import { Box, chakra, Flex, Separator } from '@chakra-ui/react';
+import { Box, chakra, Flex, HStack, Separator } from '@chakra-ui/react';
+import { useRouter } from 'next/router';
 import React from 'react';
+
+import type { NavItem } from 'types/client/navigation';
 
 import config from 'configs/app';
 import useNavItems, { isGroupItem } from 'lib/hooks/useNavItems';
 import RewardsButton from 'ui/rewards/RewardsButton';
 import { CONTENT_MAX_WIDTH } from 'ui/shared/layout/utils';
-import useIsAuth from 'ui/snippets/auth/useIsAuth';
 import NetworkLogo from 'ui/snippets/networkLogo/NetworkLogo';
+import SearchBar from 'ui/snippets/searchBar/SearchBarDesktop';
+import Settings from 'ui/snippets/topBar/settings/Settings';
 import UserProfileDesktop from 'ui/snippets/user/UserProfileDesktop';
 
 import NavigationPromoBanner from '../promoBanner/NavigationPromoBanner';
 import RollupStageBadge from '../RollupStageBadge';
+import TestnetBadge from '../TestnetBadge';
 import NavLink from './NavLink';
-import NavLinkGroup from './NavLinkGroup';
 
-const accountFeature = config.features.account;
+// RoxChain: the explorer has no side menu. One header carries the logo, the page links, the search and the settings.
+// Which pages are linked is set with NEXT_PUBLIC_NAVIGATION_HIDDEN_PAGES (see useNavItems).
+// pages that have their own search field in the content
+const PAGES_WITH_OWN_SEARCH = [ '/', '/search-results' ];
 
 const NavigationDesktop = () => {
-  const { mainNavItems, accountNavItems } = useNavItems();
-  const isAuth = useIsAuth();
+  const { mainNavItems } = useNavItems();
+  const router = useRouter();
 
-  const accountNavGroup = React.useMemo(() => {
-    if (accountFeature.isEnabled && accountFeature.authProvider === 'dynamic' && isAuth) {
-      return {
-        text: 'Account',
-        subItems: accountNavItems,
-      };
-    }
-  }, [ accountNavItems, isAuth ]);
+  const links = React.useMemo(() => {
+    return mainNavItems.flatMap((item): Array<NavItem> => isGroupItem(item) ? item.subItems.flat() : [ item ]);
+  }, [ mainNavItems ]);
+
+  const hasSearch = !PAGES_WITH_OWN_SEARCH.includes(router.pathname);
 
   return (
-    <Box borderColor="border.divider" borderBottomWidth="1px">
+    <Box
+      display={{ base: 'none', lg: 'block' }}
+      borderColor="border.divider"
+      borderBottomWidth="1px"
+      bgColor="bg.primary"
+    >
       <Flex
-        display={{ base: 'none', lg: 'flex' }}
         alignItems="center"
-        px={ 6 }
-        py={ 2 }
+        columnGap={{ lg: 6, xl: 8 }}
+        px={ 4 }
+        h="64px"
         maxW={ `${ CONTENT_MAX_WIDTH }px` }
         m="0 auto"
       >
-        <NetworkLogo/>
-        <RollupStageBadge ml={ 3 }/>
-        <chakra.nav ml="auto">
-          <Flex as="ul" columnGap={ 2 } alignItems="center">
-            { mainNavItems.map((item) => {
-              if (isGroupItem(item)) {
-                return <NavLinkGroup key={ item.text } item={ item }/>;
-              } else {
-                return <NavLink key={ item.text } item={ item } noIcon py={ 1.5 } w="fit-content"/>;
-              }
-            }) }
-            { accountNavGroup && (
-              <>
-                <Separator orientation="vertical" mx={ 0 } h={ 4 }/>
-                <NavLinkGroup key={ accountNavGroup.text } item={ accountNavGroup }/>
-              </>
-            ) }
+        <NetworkLogo flexShrink={ 0 }/>
+        <RollupStageBadge/>
+        <chakra.nav flexShrink={ 0 }>
+          <Flex as="ul" columnGap={ 1 } alignItems="center">
+            { links.map((item) => <NavLink key={ item.text } item={ item } noIcon px={ 3 } py={ 2 } w="fit-content"/>) }
           </Flex>
         </chakra.nav>
-        <Flex gap={ 2 } ml={ 8 } _empty={{ display: 'none' }}>
+        <Box flexGrow={ 1 } minW={ 0 } maxW="560px" ml="auto">
+          { hasSearch && <SearchBar/> }
+        </Box>
+        <HStack gap={ 3 } flexShrink={ 0 } separator={ <Separator orientation="vertical" h={ 4 }/> }>
+          { config.chain.isTestnet && <TestnetBadge/> }
+          <Settings/>
+        </HStack>
+        <Flex gap={ 2 } flexShrink={ 0 } _empty={{ display: 'none' }}>
           <NavigationPromoBanner/>
           { config.features.rewards.isEnabled && <RewardsButton size="sm"/> }
           <UserProfileDesktop buttonSize="sm"/>

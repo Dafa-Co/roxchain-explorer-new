@@ -45,23 +45,26 @@ const BlocksTable = ({ data, isLoading, top, page, showSocketInfo, socketInfoNum
     (!isRollup && !config.UI.views.block.hiddenFields?.total_reward ? REWARD_COL_WEIGHT : 0) +
     (!isRollup && !config.UI.views.block.hiddenFields?.burnt_fees ? FEES_COL_WEIGHT : 0);
 
+  // RoxChain: with the validator, reward and fee columns hidden, spread the remaining columns over the full width
+  const isCompact = widthBase === GAS_COL_WEIGHT;
+
   return (
     <AddressHighlightProvider>
       <TableRoot minWidth={ chainData ? '1100px' : '1070px' } fontWeight={ 500 }>
         <TableHeaderSticky top={ top }>
           <TableRow>
             { chainData && <TableColumnHeader width="38px"/> }
-            <TableColumnHeader width="180px">
+            <TableColumnHeader width={ isCompact ? '30%' : '180px' }>
               Block
               <TimeFormatToggle/>
             </TableColumnHeader>
-            <TableColumnHeader width="120px">Size, bytes</TableColumnHeader>
+            <TableColumnHeader width={ isCompact ? '25%' : '120px' }>Size, bytes</TableColumnHeader>
             { !config.UI.views.block.hiddenFields?.miner && (
               <TableColumnHeader width={ `${ VALIDATOR_COL_WEIGHT / widthBase * 100 }%` } minW="160px">
                 { capitalize(getNetworkValidatorTitle()) }
               </TableColumnHeader>
             ) }
-            <TableColumnHeader width="64px" isNumeric>Txn</TableColumnHeader>
+            <TableColumnHeader width={ isCompact ? '15%' : '64px' } isNumeric={ !isCompact }>Txn</TableColumnHeader>
             <TableColumnHeader width={ `${ GAS_COL_WEIGHT / widthBase * 100 }%` }>Gas used</TableColumnHeader>
             { !isRollup && !config.UI.views.block.hiddenFields?.total_reward &&
               <TableColumnHeader width={ `${ REWARD_COL_WEIGHT / widthBase * 100 }%` }>Reward { currencyUnits.ether }</TableColumnHeader> }

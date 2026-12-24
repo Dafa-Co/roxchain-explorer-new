@@ -118,7 +118,7 @@ const SearchBarInput = (
       onClick={ onFormClick }
       w="100%"
       backgroundColor="bg.primary"
-      borderRadius="base"
+      borderRadius={ isHeroBanner ? 'md' : 'base' }
       position="relative"
       zIndex={ isSuggestOpen ? 'modal' : 'auto' }
       { ...rest }
@@ -129,6 +129,8 @@ const SearchBarInput = (
       >
         <Input
           size={{ base: isHeroBanner ? 'md' : 'sm', lg: 'md' }}
+          // RoxChain: the search field of the home page banner is taller
+          { ...(isHeroBanner ? { h: { base: '48px', lg: '56px' }, textStyle: 'md' } : {}) }
           placeholder={ getPlaceholder() }
           value={ value }
           onChange={ handleChange }

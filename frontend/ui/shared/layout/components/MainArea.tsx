@@ -10,8 +10,10 @@ interface Props {
   className?: string;
 }
 
-const TOP_BAR_HEIGHT = 36;
-const HORIZONTAL_NAV_BAR_HEIGHT = config.UI.navigation.layout === 'horizontal' ? 49 : 0;
+const TOP_BAR_HEIGHT = 37;
+const isHorizontalLayout = config.UI.navigation.layout === 'horizontal';
+// RoxChain: the header replaces the top bar on desktop
+const HORIZONTAL_NAV_BAR_HEIGHT = isHorizontalLayout ? 65 : 0;
 
 const MainArea = ({ children, className }: Props) => {
   return (
@@ -22,7 +24,7 @@ const MainArea = ({ children, className }: Props) => {
       m="0 auto"
       minH={{
         base: `calc(100vh - ${ TOP_BAR_HEIGHT }px)`,
-        lg: `calc(100vh - ${ TOP_BAR_HEIGHT + HORIZONTAL_NAV_BAR_HEIGHT }px)`,
+        lg: `calc(100vh - ${ (isHorizontalLayout ? 0 : TOP_BAR_HEIGHT) + HORIZONTAL_NAV_BAR_HEIGHT }px)`,
       }}
       alignItems="stretch"
     >

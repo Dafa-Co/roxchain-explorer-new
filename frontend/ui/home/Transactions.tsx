@@ -1,16 +1,20 @@
 import { HStack } from '@chakra-ui/react';
 import React from 'react';
 
+import { route } from 'nextjs-routes';
+
 import config from 'configs/app';
 import { layerLabels } from 'lib/rollups/utils';
 import { SocketProvider } from 'lib/socket/context';
 import { Heading } from 'toolkit/chakra/heading';
+import { Link } from 'toolkit/chakra/link';
 import AdaptiveTabs from 'toolkit/components/AdaptiveTabs/AdaptiveTabs';
 import LatestOptimisticDeposits from 'ui/home/latestDeposits/LatestOptimisticDeposits';
 import LatestTxs from 'ui/home/LatestTxs';
 import LatestWatchlistTxs from 'ui/home/LatestWatchlistTxs';
 import LatestZetaChainCCTXs from 'ui/home/latestZetaChainCCTX/LatestZetaChainCCTXs';
 import FallbackRpcIcon from 'ui/shared/fallbacks/FallbackRpcIcon';
+import LiveBadge from 'ui/shared/LiveBadge';
 import useAuth from 'ui/snippets/auth/useIsAuth';
 
 import { useHomeRpcDataContext } from './fallbacks/rpcDataContext';
@@ -75,9 +79,11 @@ const Transactions = () => {
 
   return (
     <>
-      <HStack mb={ 3 }>
+      <HStack mb={ 4 } gap={ 3 }>
         <Heading level="3" >Latest transactions</Heading>
+        <LiveBadge/>
         { isRpcData && <FallbackRpcIcon/> }
+        <Link textStyle="sm" href={ route({ pathname: '/txs' }) } ml="auto" whiteSpace="nowrap">View all</Link>
       </HStack>
       <LatestTxs/>
     </>

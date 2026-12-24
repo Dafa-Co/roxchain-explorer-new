@@ -57,6 +57,11 @@ export const homepageSchema = yup.object({
           return true;
         }
       ),
+    NEXT_PUBLIC_NAVIGATION_HIDDEN_PAGES: yup
+      .array()
+      .transform(replaceQuotes)
+      .json()
+      .of(yup.string()),
     NEXT_PUBLIC_HOMEPAGE_STATS: yup
       .array()
       .transform(replaceQuotes)

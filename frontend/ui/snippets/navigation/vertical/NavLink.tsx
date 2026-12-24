@@ -43,7 +43,7 @@ const NavLink = ({ item, onClick, isCollapsed, isDisabled }: Props) => {
         w={{ base: '100%', lg: isExpanded ? '100%' : '60px', xl: isCollapsed ? '60px' : '100%' }}
         display="flex"
         position="relative"
-        px={{ base: 2, lg: isExpanded ? 2 : '15px', xl: isCollapsed ? '15px' : 2 }}
+        px={{ base: 3, lg: isExpanded ? 3 : '15px', xl: isCollapsed ? '15px' : 3 }}
         aria-label={ `${ item.text } link` }
         whiteSpace="nowrap"
         onClick={ onClick }

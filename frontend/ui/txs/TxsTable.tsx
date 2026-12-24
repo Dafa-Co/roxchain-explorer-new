@@ -96,7 +96,11 @@ const TxsTable = ({
               )
             ) }
             <TableColumnHeader width={ columnNum <= 2 ? baseWidth : '224px' }>From/To</TableColumnHeader>
-            { !config.UI.views.tx.hiddenFields?.value && (
+            { /* RoxChain: on an address page the column holds ROX or a token, see TxTransferredValue */ }
+            { !config.UI.views.tx.hiddenFields?.value && currentAddress && (
+              <TableColumnHeader width="250px" isNumeric>Transferred</TableColumnHeader>
+            ) }
+            { !config.UI.views.tx.hiddenFields?.value && !currentAddress && (
               onSortToggle ? (
                 <TableColumnHeaderSortable
                   width={ baseWidth }

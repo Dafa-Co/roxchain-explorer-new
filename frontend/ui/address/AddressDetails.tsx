@@ -268,7 +268,7 @@ const AddressDetails = ({ addressQuery, countersQuery, isLoading }: Props) => {
           </>
         ) }
 
-        { data.has_validated_blocks && (
+        { data.has_validated_blocks && !config.UI.views.block.hiddenFields?.miner && (
           <>
             <DetailedInfo.ItemLabel
               hint={ `Number of blocks ${ getNetworkValidationActionText() } by this ${ getNetworkValidatorTitle() }` }

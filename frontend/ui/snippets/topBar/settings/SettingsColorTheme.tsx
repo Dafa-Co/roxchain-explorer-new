@@ -51,7 +51,9 @@ const SettingsColorTheme = ({ onSelect }: Props) => {
       return cookieColorMode;
     })();
 
-    const nextColorTheme = cookieColorTheme || getDefaultColorTheme(nextColorMode);
+    // a theme saved earlier may not exist anymore ("Dim" and "Midnight" were removed)
+    const hasCookieColorTheme = COLOR_THEMES.some((theme) => theme.id === cookieColorTheme);
+    const nextColorTheme = cookieColorTheme && hasCookieColorTheme ? cookieColorTheme : getDefaultColorTheme(nextColorMode);
 
     setTheme(nextColorTheme);
     setActiveThemeId(nextColorTheme);

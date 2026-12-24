@@ -43,6 +43,8 @@ const chain = Object.freeze({
     gweiName: getEnvValue('NEXT_PUBLIC_NETWORK_CURRENCY_GWEI_NAME'),
     symbol: getEnvValue('NEXT_PUBLIC_NETWORK_CURRENCY_SYMBOL'),
     decimals: Number(getEnvValue('NEXT_PUBLIC_NETWORK_CURRENCY_DECIMALS')) || DEFAULT_CURRENCY_DECIMALS,
+    // RoxChain: fixed price of the native coin in USD (1 ROX = 1 USD), used where the API has no price feed
+    fixedUsdPrice: Number(getEnvValue('NEXT_PUBLIC_NETWORK_CURRENCY_FIXED_USD_PRICE')) || undefined,
   },
   secondaryCoin: {
     symbol: getEnvValue('NEXT_PUBLIC_NETWORK_SECONDARY_COIN_SYMBOL'),

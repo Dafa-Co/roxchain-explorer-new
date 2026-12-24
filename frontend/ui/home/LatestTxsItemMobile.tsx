@@ -26,9 +26,11 @@ import LatestTxsValue from './LatestTxsValue';
 type Props = {
   tx: Transaction;
   isLoading?: boolean;
+  // RoxChain: the home page shows this compact item at every screen width
+  isAlwaysVisible?: boolean;
 };
 
-const LatestTxsItem = ({ tx, isLoading }: Props) => {
+const LatestTxsItem = ({ tx, isLoading, isAlwaysVisible }: Props) => {
   const dataTo = tx.to ? tx.to : tx.created_contract;
 
   const protocolTag = tx.to?.metadata?.tags?.find(tag => tag.tagType === 'protocol');
@@ -38,8 +40,8 @@ const LatestTxsItem = ({ tx, isLoading }: Props) => {
       width="100%"
       borderBottom="1px solid"
       borderColor="border.divider"
-      py={ 4 }
-      display={{ base: 'block', lg: 'none' }}
+      py={ isAlwaysVisible ? 3 : 4 }
+      display={ isAlwaysVisible ? 'block' : { base: 'block', lg: 'none' } }
     >
       <Flex justifyContent="space-between">
         <HStack>
@@ -55,7 +57,7 @@ const LatestTxsItem = ({ tx, isLoading }: Props) => {
         alignItems="center"
         width="100%"
         justifyContent="space-between"
-        mb={ 6 }
+        mb={ isAlwaysVisible ? 3 : 6 }
       >
         <TxEntity
           isLoading={ isLoading }
@@ -80,7 +82,14 @@ const LatestTxsItem = ({ tx, isLoading }: Props) => {
         fontWeight="500"
       />
       { !(config.UI.views.tx.hiddenFields?.value && config.UI.views.tx.hiddenFields?.tx_fee) ? (
-        <VStack rowGap={ 2 } mt={ 3 } alignItems="flex-start">
+        <VStack
+          rowGap={ 2 }
+          columnGap={ 6 }
+          mt={ 3 }
+          alignItems="flex-start"
+          flexDirection={ isAlwaysVisible ? 'row' : 'column' }
+          flexWrap="wrap"
+        >
           { !config.UI.views.tx.hiddenFields?.value && (
             <Skeleton loading={ isLoading } w="fit-content">
               <Text as="span">Value </Text>

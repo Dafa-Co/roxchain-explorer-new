@@ -8,13 +8,38 @@ import * as ContainerWithScrollY from 'ui/shared/ContainerWithScrollY';
 
 export const ITEM_VALUE_LINE_HEIGHT = { base: '30px', lg: '32px' };
 
+// RoxChain: 'card' (default) draws the details as a card of their own; 'plain' is for details placed inside
+// another box: no border or padding, and the values take the width that is there
+export const LayoutContext = React.createContext<'card' | 'plain'>('card');
+
 export const Container = (props: GridProps) => {
+  const layout = React.useContext(LayoutContext);
+
+  if (layout === 'plain') {
+    return (
+      <Grid
+        columnGap={ 4 }
+        rowGap={{ base: 0, lg: 2 }}
+        templateColumns={{ base: 'minmax(0, 1fr)', lg: 'max-content minmax(0, 1fr)' }}
+        textStyle="sm"
+        { ...props }
+      />
+    );
+  }
+
   return (
     <Grid
       columnGap={ 8 }
       rowGap={{ base: 0, lg: 3 }}
       templateColumns={{ base: 'minmax(0, 1fr)', lg: 'max-content minmax(728px, auto)' }}
       textStyle={{ base: 'sm', lg: 'md' }}
+      borderWidth={{ base: 0, lg: '1px' }}
+      borderColor="border.divider"
+      borderRadius="lg"
+      bgColor={{ base: 'transparent', lg: 'bg.card' }}
+      boxShadow={{ base: 'none', lg: 'size.sm', _dark: 'none' }}
+      px={{ base: 0, lg: 6 }}
+      py={{ base: 0, lg: 5 }}
       { ...props }
     />
   );
@@ -44,7 +69,7 @@ export const ItemLabel = ({ hint, children, isLoading, id, hasScroll, ...rest }:
     >
       <Flex columnGap={{ base: 1, lg: 2 }} alignItems="flex-start" w="100%">
         { hint && <Hint label={ hint } isLoading={ isLoading } my={{ base: '5px', lg: '6px' }}/> }
-        <Skeleton loading={ isLoading } fontWeight={{ base: 700, lg: 500 }} py={{ base: '5px', lg: '4px' }} flexGrow={ 1 }>
+        <Skeleton loading={ isLoading } fontWeight={{ base: 700, lg: 500 }} color={{ lg: 'text.secondary' }} py={{ base: '5px', lg: '4px' }} flexGrow={ 1 }>
           { children }
           { hasScroll && <ItemLabelScrollText/> }
         </Skeleton>

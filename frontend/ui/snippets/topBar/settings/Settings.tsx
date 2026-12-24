@@ -7,9 +7,7 @@ import { Tooltip } from 'toolkit/chakra/tooltip';
 import { useDisclosure } from 'toolkit/hooks/useDisclosure';
 import IconSvg from 'ui/shared/IconSvg';
 
-import SettingsAddressFormat from './SettingsAddressFormat';
 import SettingsColorTheme from './SettingsColorTheme';
-import SettingsIdentIcon from './SettingsIdentIcon';
 import SettingsLocalTime from './SettingsLocalTime';
 import SettingsPoorReputationTokens from './SettingsPoorReputationTokens';
 import SettingsScamTokens from './SettingsScamTokens';
@@ -54,9 +52,7 @@ const Settings = () => {
       <PopoverContent overflowY="hidden" w="auto" fontSize="sm">
         <PopoverBody>
           <SettingsColorTheme onSelect={ popover.onClose }/>
-          <Separator my={ 3 }/>
-          <SettingsIdentIcon/>
-          <SettingsAddressFormat/>
+          { /* RoxChain: the address settings (identicon type, address format) are removed from the menu */ }
           <Separator my={ 3 }/>
           <VStack gap={ 1 }>
             <SettingsScamTokens/>

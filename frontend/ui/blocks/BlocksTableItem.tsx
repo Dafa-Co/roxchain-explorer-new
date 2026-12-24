@@ -33,6 +33,9 @@ interface Props {
 }
 
 const isRollup = config.features.rollup.isEnabled;
+// RoxChain: same condition as in BlocksTable (validator, reward and fee columns all hidden)
+const isCompact = Boolean(config.UI.views.block.hiddenFields?.miner) &&
+  (isRollup || (Boolean(config.UI.views.block.hiddenFields?.total_reward) && Boolean(config.UI.views.block.hiddenFields?.burnt_fees)));
 
 const BlocksTableItem = ({ data, isLoading, enableTimeIncrement, animation, chainData }: Props) => {
   const totalReward = getBlockTotalReward(data);
@@ -89,7 +92,7 @@ const BlocksTableItem = ({ data, isLoading, enableTimeIncrement, animation, chai
           />
         </TableCell>
       ) }
-      <TableCell isNumeric >
+      <TableCell isNumeric={ !isCompact }>
         { data.transactions_count > 0 ? (
           <Skeleton loading={ isLoading } display="inline-block">
             <Link href={ route({

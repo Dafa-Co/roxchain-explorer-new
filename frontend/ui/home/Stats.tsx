@@ -9,10 +9,13 @@ import { HOMEPAGE_STATS, HOMEPAGE_STATS_MICROSERVICE } from 'stubs/stats';
 import GasInfoTooltip from 'ui/shared/gas/GasInfoTooltip';
 import GasPrice from 'ui/shared/gas/GasPrice';
 import IconSvg from 'ui/shared/IconSvg';
+import LiveNumber from 'ui/shared/LiveNumber';
 import StatsWidget from 'ui/shared/stats/StatsWidget';
 import { WEI } from 'ui/shared/value/utils';
 
 import StatsDegraded from './fallbacks/StatsDegraded';
+import useRecentTxs from './useRecentTxs';
+import useTodayTxs from './useTodayTxs';
 import type { HomeStatsItem } from './utils';
 import { isHomeStatsItemEnabled, sortHomeStatsItems } from './utils';
 
@@ -20,6 +23,8 @@ const rollupFeature = config.features.rollup;
 const isOptimisticRollup = rollupFeature.isEnabled && rollupFeature.type === 'optimistic';
 const isArbitrumRollup = rollupFeature.isEnabled && rollupFeature.type === 'arbitrum';
 const isStatsFeatureEnabled = config.features.stats.isEnabled;
+// RoxChain: without charts next to them, the stats are laid out in one row
+const hasCharts = config.UI.homepage.charts.length > 0;
 
 const Stats = () => {
   const [ hasGasTracker, setHasGasTracker ] = React.useState(config.features.gasTracker.isEnabled);
@@ -41,6 +46,27 @@ const Stats = () => {
   });
 
   const isPlaceholderData = statsQuery.isPlaceholderData || apiQuery.isPlaceholderData;
+
+  // RoxChain: the latest blocks list is updated through the socket (see LatestBlocks),
+  // so the total follows the chain block by block instead of waiting for the cached stats
+  const latestBlocksQuery = useApiQuery('general:homepage_blocks', { queryOptions: { refetchOnMount: false } });
+  const latestBlockHeight = latestBlocksQuery.isPlaceholderData ?
+    0 :
+    (latestBlocksQuery.data ?? []).reduce((result, block) => Math.max(result, block.height), 0);
+
+  // RoxChain: transaction fee (the average of the most recent transactions; the chain charges a fixed fee)
+  const recentTxsQuery = useRecentTxs();
+  const avgFee = (() => {
+    const fees = (recentTxsQuery.data?.items ?? []).map((tx) => tx.fee?.value).filter(Boolean);
+    if (fees.length === 0) {
+      return;
+    }
+    return BigNumber.sum(...fees).div(fees.length).div(WEI);
+  })();
+  const fixedUsdPrice = config.chain.currency.fixedUsdPrice;
+
+  // RoxChain: transactions of today, counted live (the same number as the "Today" bar of the daily chart)
+  const todayTxs = useTodayTxs();
 
   React.useEffect(() => {
     if (!isPlaceholderData && !apiQuery.data?.gas_prices?.average) {
@@ -125,18 +151,20 @@ const Stats = () => {
       },
       (statsData?.total_blocks?.value || apiData?.total_blocks) && {
         id: 'total_blocks' as const,
-        icon: 'block' as const,
+        icon: 'rox_block' as const,
         label: statsData?.total_blocks?.title || 'Total blocks',
-        value: Number(statsData?.total_blocks?.value || apiData?.total_blocks).toLocaleString(),
-        href: { pathname: '/blocks' as const },
+        value: <LiveNumber value={ Math.max(Number(statsData?.total_blocks?.value || apiData?.total_blocks), latestBlockHeight) }/>,
+        caption: `New block every ${ config.chain.blockPeriod.active || 1 }s`,
+        // RoxChain: the stat tiles only show numbers, they are not links
         isLoading,
       },
       (statsData?.average_block_time?.value || apiData?.average_block_time || config.chain.blockPeriod.active) && {
         id: 'average_block_time' as const,
-        icon: 'clock-light' as const,
+        icon: 'lightning' as const,
         label: 'Block time',
         // RoxChain: block time is always 1s
-        value: `${ config.chain.blockPeriod.active || 1 }s`,
+        value: (config.chain.blockPeriod.active || 1) === 1 ? '1 second' : `${ config.chain.blockPeriod.active } seconds`,
+        caption: 'Instant finality',
         isLoading,
       },
       (statsData?.total_transactions?.value || apiData?.total_transactions) && {
@@ -144,8 +172,16 @@ const Stats = () => {
         icon: 'transactions' as const,
         label: statsData?.total_transactions?.title || 'Total transactions',
         value: Number(statsData?.total_transactions?.value || apiData?.total_transactions).toLocaleString(),
-        href: { pathname: '/txs' as const },
+        caption: `${ todayTxs.count.toLocaleString() }${ todayTxs.isComplete ? '' : '+' } today`,
         isLoading,
+      },
+      (avgFee || recentTxsQuery.isPending) && {
+        id: 'avg_tx_fee' as const,
+        icon: 'wallet' as const,
+        label: 'TX fee',
+        value: `${ avgFee?.toFormat() ?? '0.00000' } ${ config.chain.currency.symbol }`,
+        caption: fixedUsdPrice ? `1 ${ config.chain.currency.symbol } = $${ fixedUsdPrice }` : undefined,
+        isLoading: isLoading || recentTxsQuery.isPending,
       },
       (isArbitrumRollup && statsData?.total_operational_transactions?.value) && {
         id: 'total_operational_txs' as const,
@@ -213,8 +249,8 @@ const Stats = () => {
 
   return (
     <Grid
-      gridTemplateColumns="1fr 1fr"
-      gridGap={{ base: 1, lg: 2 }}
+      gridTemplateColumns={{ base: '1fr 1fr', lg: hasCharts ? '1fr 1fr' : `repeat(${ Math.min(items.length, 4) }, 1fr)` }}
+      gridGap={{ base: 2, lg: 3 }}
       flexBasis="50%"
       flexGrow={ 1 }
     >
@@ -222,8 +258,10 @@ const Stats = () => {
         <StatsWidget
           key={ item.id }
           { ...item }
-          isLoading={ isLoading }
-          _last={ items.length % 2 === 1 && index === items.length - 1 ? { gridColumn: 'span 2' } : undefined }/>
+          isLoading={ isLoading || item.isLoading }
+          _last={ items.length % 2 === 1 && index === items.length - 1 ?
+            { gridColumn: { base: 'span 2', lg: hasCharts ? 'span 2' : 'auto' } } :
+            undefined }/>
       ),
       ) }
     </Grid>

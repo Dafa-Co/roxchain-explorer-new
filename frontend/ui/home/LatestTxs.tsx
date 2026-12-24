@@ -1,77 +1,90 @@
-import { Box, Flex, Text } from '@chakra-ui/react';
+import { Box, Text } from '@chakra-ui/react';
+import { useQueryClient } from '@tanstack/react-query';
 import React from 'react';
 
-import { route } from 'nextjs-routes';
+import type { Transaction } from 'types/api/transaction';
 
-import config from 'configs/app';
-import useApiQuery from 'lib/api/useApiQuery';
 import { AddressHighlightProvider } from 'lib/contexts/addressHighlight';
+import useInitialList from 'lib/hooks/useInitialList';
 import useIsMobile from 'lib/hooks/useIsMobile';
 import { TX } from 'stubs/tx';
-import { Link } from 'toolkit/chakra/link';
-import SocketNewItemsNotice from 'ui/shared/SocketNewItemsNotice';
+import VirtualList from 'ui/shared/VirtualList';
 import useNewTxsSocket from 'ui/txs/socket/useTxsSocketTypeAll';
 
+import { DAY_TXS_QUERY_KEY } from './charts/useDayTxs';
 import LatestTxsDegraded from './fallbacks/LatestTxsDegraded';
-import LatestTxsItem from './LatestTxsItem';
 import LatestTxsItemMobile from './LatestTxsItemMobile';
+import useRecentTxs from './useRecentTxs';
 
-const zetachainFeature = config.features.zetachain;
+// height of one transaction in the list, px
+const ROW_HEIGHT = 142;
+// height of the list: the same as the block feed next to it
+const LIST_HEIGHT = { mobile: 2 * ROW_HEIGHT, desktop: 544 };
+const PLACEHOLDER_COUNT = 4;
+const PLACEHOLDER_TXS: Array<Transaction> = Array(PLACEHOLDER_COUNT).fill(TX);
+const EMPTY_TXS: Array<Transaction> = [];
+// a transaction that arrives slides in when it is among the first rows
+const ANIMATED_ROWS = 2;
 
+const getHash = (tx: Transaction) => tx.hash;
+
+// RoxChain: the latest transactions in a scrollable list (virtual scrolling: only the rows in view are rendered).
+// New transactions are put into the list as they arrive, there is no "N more transactions" notice to click:
+// the list is read again every 10 seconds, and right away when the socket reports a new transaction.
 const LatestTxs = () => {
   const isMobile = useIsMobile();
-  const txsCount = isMobile ? 2 : 5;
-  const { data, isPlaceholderData, isError } = useApiQuery('general:homepage_txs', {
-    queryOptions: {
-      placeholderData: Array(txsCount).fill(TX),
-    },
+  const queryClient = useQueryClient();
+
+  const { data, isPending, isError } = useRecentTxs();
+  const txs = data?.items ?? EMPTY_TXS;
+
+  const { num } = useNewTxsSocket({ type: 'txs_home', isLoading: isPending });
+
+  // a new transaction: update the list, today's transactions (charts) and the totals right away
+  React.useEffect(() => {
+    if (!num) {
+      return;
+    }
+    queryClient.invalidateQueries({ queryKey: [ 'general:txs_validated' ] });
+    queryClient.invalidateQueries({ queryKey: DAY_TXS_QUERY_KEY });
+    queryClient.invalidateQueries({ queryKey: [ 'general:stats' ] });
+  }, [ num, queryClient ]);
+
+  const initialList = useInitialList({
+    data: txs,
+    idFn: getHash,
+    enabled: !isPending,
   });
 
-  const { num, showErrorAlert } = useNewTxsSocket({ type: 'txs_home', isLoading: isPlaceholderData });
+  const renderItem = React.useCallback((tx: Transaction, index: number) => (
+    <Box animation={ !isPending && index < ANIMATED_ROWS && initialList.list.length > 0 && initialList.isNew(tx) ? 'blockIn 450ms ease-out' : undefined }>
+      <LatestTxsItemMobile tx={ tx } isLoading={ isPending } isAlwaysVisible/>
+    </Box>
+  ), [ initialList, isPending ]);
+
+  const getKey = React.useCallback((tx: Transaction, index: number) => isPending ? index : tx.hash, [ isPending ]);
 
   if (isError) {
-    return <LatestTxsDegraded maxNum={ txsCount }/>;
+    return <LatestTxsDegraded maxNum={ PLACEHOLDER_COUNT }/>;
   }
 
-  // RoxChain: an empty chain shows a plain message instead of the "scanning new transactions..." notice;
-  // the notice comes back as soon as the first transaction arrives through the socket
-  if (data && !isPlaceholderData && data.length === 0 && !num && !showErrorAlert) {
+  if (!isPending && txs.length === 0) {
     return <Text color="text.secondary" textStyle="sm">No transactions yet.</Text>;
   }
 
-  if (data) {
-    const txsUrl = route({ pathname: `/txs`, query: zetachainFeature.isEnabled ? { tab: 'evm' } : undefined });
-    return (
-      <>
-        <SocketNewItemsNotice borderBottomRadius={ 0 } url={ txsUrl } num={ num } showErrorAlert={ showErrorAlert } isLoading={ isPlaceholderData }/>
-        <Box mb={ 3 } display={{ base: 'block', lg: 'none' }} textStyle="sm">
-          { data.slice(0, txsCount).map(((tx, index) => (
-            <LatestTxsItemMobile
-              key={ tx.hash + (isPlaceholderData ? index : '') }
-              tx={ tx }
-              isLoading={ isPlaceholderData }
-            />
-          ))) }
-        </Box>
-        <AddressHighlightProvider>
-          <Box mb={ 3 } display={{ base: 'none', lg: 'block' }} textStyle="sm">
-            { data.slice(0, txsCount).map(((tx, index) => (
-              <LatestTxsItem
-                key={ tx.hash + (isPlaceholderData ? index : '') }
-                tx={ tx }
-                isLoading={ isPlaceholderData }
-              />
-            ))) }
-          </Box>
-        </AddressHighlightProvider>
-        <Flex justifyContent="center">
-          <Link textStyle="sm" loading={ isPlaceholderData } href={ txsUrl }>View all transactions</Link>
-        </Flex>
-      </>
-    );
-  }
-
-  return <Text>No latest transactions found.</Text>;
+  return (
+    <AddressHighlightProvider>
+      <Box textStyle="sm">
+        <VirtualList
+          items={ isPending ? PLACEHOLDER_TXS : txs }
+          rowHeight={ ROW_HEIGHT }
+          height={ isMobile ? LIST_HEIGHT.mobile : LIST_HEIGHT.desktop }
+          getKey={ getKey }
+          renderItem={ renderItem }
+        />
+      </Box>
+    </AddressHighlightProvider>
+  );
 };
 
 export default LatestTxs;

@@ -3,6 +3,8 @@ import React from 'react';
 
 import config from 'configs/app';
 import useIsMobile from 'lib/hooks/useIsMobile';
+import DailyTxsChart from 'ui/home/charts/DailyTxsChart';
+import TxTypesChart from 'ui/home/charts/TxTypesChart';
 import { HomeRpcDataContextProvider } from 'ui/home/fallbacks/rpcDataContext';
 import HeroBanner from 'ui/home/HeroBanner';
 import Highlights from 'ui/home/Highlights';
@@ -35,16 +37,31 @@ const Home = () => {
     <HomeRpcDataContextProvider>
       <Box as="main">
         <HeroBanner/>
-        <Flex flexDir={{ base: 'column', lg: 'row' }} columnGap={ 2 } rowGap={ 1 } mt={ 3 } _empty={{ mt: 0 }}>
+        <Flex flexDir={{ base: 'column', lg: 'row' }} columnGap={ 3 } rowGap={ 2 } mt={{ base: 3, lg: 4 }} _empty={{ mt: 0 }}>
           <Stats/>
           <ChainIndicators/>
         </Flex>
         { !isMobile && config.UI.homepage.highlights && <Highlights mt={ 3 }/> }
-        <Flex mt={ 8 } direction={{ base: 'column', lg: 'row' }} columnGap={ 12 } rowGap={ 6 }>
-          { leftWidget }
-          <Box flexGrow={ 1 }>
-            <Transactions/>
-          </Box>
+        { /* RoxChain: two columns. Left: the live block feed, then the daily transactions chart.
+            Right: the transaction types chart, then the latest transactions. */ }
+        <Flex mt={ 6 } direction={{ base: 'column', lg: 'row' }} columnGap={ 6 } rowGap={ 6 } alignItems="flex-start">
+          <Flex direction="column" rowGap={ 6 } flexGrow={ 1 } minW={ 0 } w={{ base: '100%', lg: 'auto' }}>
+            { leftWidget }
+            <DailyTxsChart/>
+          </Flex>
+          <Flex direction="column" rowGap={ 6 } w={{ base: '100%', lg: '380px', xl: '440px' }} flexShrink={ 0 }>
+            <TxTypesChart/>
+            <Box
+              borderWidth="1px"
+              borderColor="border.divider"
+              borderRadius="lg"
+              bgColor="bg.card"
+              boxShadow={{ _light: 'size.sm' }}
+              p={{ base: 4, xl: 5 }}
+            >
+              <Transactions/>
+            </Box>
+          </Flex>
         </Flex>
       </Box>
     </HomeRpcDataContextProvider>

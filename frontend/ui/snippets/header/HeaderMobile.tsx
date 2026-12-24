@@ -3,9 +3,11 @@ import dynamic from 'next/dynamic';
 import React from 'react';
 
 import config from 'configs/app';
+import useNavItems from 'lib/hooks/useNavItems';
 import { useIsSticky } from 'toolkit/hooks/useIsSticky';
 import RewardsButton from 'ui/rewards/RewardsButton';
 import NetworkIcon from 'ui/snippets/networkLogo/NetworkIcon';
+import NetworkLogo from 'ui/snippets/networkLogo/NetworkLogo';
 import UserProfileAuth0 from 'ui/snippets/user/profile/auth0/UserProfileMobile';
 import UserWalletMobile from 'ui/snippets/user/wallet/UserWalletMobile';
 
@@ -23,6 +25,10 @@ type Props = {
 const HeaderMobile = ({ hideSearchButton, onGoToSearchResults }: Props) => {
   const ref = React.useRef<HTMLDivElement>(null);
   const isSticky = useIsSticky(ref, 5);
+
+  // RoxChain: when every page link is hidden (NEXT_PUBLIC_NAVIGATION_HIDDEN_PAGES) there is no menu to open
+  const { mainNavItems } = useNavItems();
+  const hasMenu = mainNavItems.length > 0;
 
   const userProfile = (() => {
     const accountFeature = config.features.account;
@@ -64,9 +70,9 @@ const HeaderMobile = ({ hideSearchButton, onGoToSearchResults }: Props) => {
         transitionDuration="slow"
         boxShadow={ isSticky ? 'md' : 'none' }
       >
-        <Burger/>
-        <Flex alignItems="center" flexGrow={ 1 } mx={ 2 }>
-          <NetworkIcon/>
+        { hasMenu && <Burger/> }
+        <Flex alignItems="center" flexGrow={ 1 } mx={ hasMenu ? 2 : 0 }>
+          { hasMenu ? <NetworkIcon/> : <NetworkLogo/> }
           <RollupStageBadge ml={ 2 }/>
         </Flex>
         <Flex columnGap={ 2 }>

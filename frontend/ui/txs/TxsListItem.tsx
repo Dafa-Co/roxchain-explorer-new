@@ -21,6 +21,7 @@ import TxFee from 'ui/shared/tx/TxFee';
 import TxWatchListTags from 'ui/shared/tx/TxWatchListTags';
 import NativeCoinValue from 'ui/shared/value/NativeCoinValue';
 import TxAdditionalInfo from 'ui/txs/TxAdditionalInfo';
+import TxTransferredValue from 'ui/txs/TxTransferredValue';
 import TxType from 'ui/txs/TxType';
 
 import TxTranslationType from './TxTranslationType';
@@ -122,7 +123,13 @@ const TxsListItem = ({
         mt={ 6 }
         fontWeight="500"
       />
-      { !config.UI.views.tx.hiddenFields?.value && (
+      { !config.UI.views.tx.hiddenFields?.value && currentAddress && (
+        <Flex mt={ 2 } columnGap={ 2 } alignItems="center">
+          <Skeleton loading={ isLoading } display="inline-block" whiteSpace="pre">Transferred</Skeleton>
+          <TxTransferredValue tx={ tx } currentAddress={ currentAddress } isLoading={ isLoading } justifyContent="flex-start" color="text.secondary"/>
+        </Flex>
+      ) }
+      { !config.UI.views.tx.hiddenFields?.value && !currentAddress && (
         <Flex mt={ 2 } columnGap={ 2 }>
           <Skeleton loading={ isLoading } display="inline-block" whiteSpace="pre">Value</Skeleton>
           <NativeCoinValue

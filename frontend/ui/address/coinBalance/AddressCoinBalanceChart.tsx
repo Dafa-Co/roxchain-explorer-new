@@ -1,3 +1,4 @@
+import type { FlexProps } from '@chakra-ui/react';
 import BigNumber from 'bignumber.js';
 import React from 'react';
 
@@ -7,11 +8,12 @@ import { currencyUnits } from 'lib/units';
 import { ChartWidget } from 'toolkit/components/charts/ChartWidget';
 import { useChartsConfig } from 'ui/shared/chart/config';
 
-interface Props {
+interface Props extends FlexProps {
   addressHash: string;
+  title?: string;
 }
 
-const AddressCoinBalanceChart = ({ addressHash }: Props) => {
+const AddressCoinBalanceChart = ({ addressHash, title = 'Balances', ...rest }: Props) => {
   const { data, isPending, isError } = useApiQuery('general:address_coin_balance_chart', {
     pathParams: { hash: addressHash },
   });
@@ -39,11 +41,12 @@ const AddressCoinBalanceChart = ({ addressHash }: Props) => {
   return (
     <ChartWidget
       isError={ isError }
-      title="Balances"
+      title={ title }
       charts={ charts }
       isLoading={ isPending }
       h="300px"
       emptyText={ data?.days ? `Insufficient data for the past ${ data.days } days` : undefined }
+      { ...rest }
     />
   );
 };

@@ -1,5 +1,5 @@
 import type { GridProps, HTMLChakraProps } from '@chakra-ui/react';
-import { Box, Grid, Text, VStack } from '@chakra-ui/react';
+import { Box, Flex, Grid, Text, VStack } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
 
@@ -11,6 +11,7 @@ import useFetch from 'lib/hooks/useFetch';
 import { Link } from 'toolkit/chakra/link';
 import { Skeleton } from 'toolkit/chakra/skeleton';
 import { copy } from 'toolkit/utils/htmlEntities';
+import IconSvg from 'ui/shared/IconSvg';
 import { CONTENT_MAX_WIDTH } from 'ui/shared/layout/utils';
 import NetworkLogo from 'ui/snippets/networkLogo/NetworkLogo';
 
@@ -46,14 +47,42 @@ const Footer = () => {
     );
   }, []);
 
+  // RoxChain is a product of Rox Custody: its logo is on the right side of the footer
+  const renderParentCompany = (gridArea?: GridProps['gridArea']) => {
+    return (
+      <Flex
+        gridArea={ gridArea }
+        direction="column"
+        alignItems={{ base: 'flex-start', lg: 'flex-end' }}
+        rowGap={ 2 }
+        mt={{ base: 8, lg: 0 }}
+      >
+        <Text textStyle="xs" color="text.secondary">{ config.chain.shortName || 'RoxChain' } is a product of</Text>
+        <Link href="https://roxcustody.com" external noIcon variant="plain" aria-label="Rox Custody website">
+          <IconSvg
+            name="brands/rox_custody"
+            w="129px"
+            h="22px"
+            color={{ _light: 'gray.400', _dark: 'gray.500' }}
+            transitionProperty="color"
+            transitionDuration="normal"
+            _hover={{ color: 'text.secondary' }}
+            aria-label="Rox Custody logo"
+          />
+        </Link>
+      </Flex>
+    );
+  };
+
   const containerProps: HTMLChakraProps<'div'> = {
     as: 'footer',
+    bgColor: 'bg.primary',
     borderTopWidth: '1px',
     borderTopColor: 'border.divider',
   };
 
   const contentProps: GridProps = {
-    px: { base: 4, lg: config.UI.navigation.layout === 'horizontal' ? 6 : 12, '2xl': 6 },
+    px: { base: 4, lg: config.UI.navigation.layout === 'horizontal' ? 4 : 12, '2xl': config.UI.navigation.layout === 'horizontal' ? 4 : 6 },
     py: { base: 4, lg: 8 },
     gridTemplateColumns: { base: '1fr', lg: 'minmax(auto, 470px) 1fr' },
     columnGap: { lg: '32px', xl: '100px' },
@@ -127,6 +156,7 @@ const Footer = () => {
         }}
       >
         { renderProjectInfo({ lg: 'info' }) }
+        { renderParentCompany({ lg: 'links-top' }) }
         { renderRecaptcha({ lg: 'recaptcha' }) }
       </Grid>
     </Box>
