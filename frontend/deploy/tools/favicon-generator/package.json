@@ -16,5 +16,8 @@
     "dotenv-cli": "^7.4.2",
     "node-loader": "^2.0.0",
     "tsconfig-paths-webpack-plugin": "^4.1.0"
+  },
+  "resolutions": {
+    "cross-spawn": "7.1.1"
   }
 }
