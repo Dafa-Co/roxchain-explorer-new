@@ -6,7 +6,6 @@ import config from 'configs/app';
 import useNavItems from 'lib/hooks/useNavItems';
 import { useIsSticky } from 'toolkit/hooks/useIsSticky';
 import RewardsButton from 'ui/rewards/RewardsButton';
-import NetworkIcon from 'ui/snippets/networkLogo/NetworkIcon';
 import NetworkLogo from 'ui/snippets/networkLogo/NetworkLogo';
 import UserProfileAuth0 from 'ui/snippets/user/profile/auth0/UserProfileMobile';
 import UserWalletMobile from 'ui/snippets/user/wallet/UserWalletMobile';
@@ -72,7 +71,8 @@ const HeaderMobile = ({ hideSearchButton, onGoToSearchResults }: Props) => {
       >
         { hasMenu && <Burger/> }
         <Flex alignItems="center" flexGrow={ 1 } mx={ hasMenu ? 2 : 0 }>
-          { hasMenu ? <NetworkIcon/> : <NetworkLogo/> }
+          { /* RoxChain: the full logo on mobile too, not only the square icon */ }
+          <NetworkLogo/>
           <RollupStageBadge ml={ 2 }/>
         </Flex>
         <Flex columnGap={ 2 }>

@@ -1,14 +1,12 @@
-import { Box, Grid, HStack, Text } from '@chakra-ui/react';
+import { Box, Grid, Text } from '@chakra-ui/react';
 import React from 'react';
 
 import type { TabItemRegular } from 'toolkit/components/AdaptiveTabs/types';
 
-import { Heading } from 'toolkit/chakra/heading';
 import { Skeleton } from 'toolkit/chakra/skeleton';
 import ChartPanel from 'ui/home/charts/ChartPanel';
 import * as DetailedInfo from 'ui/shared/DetailedInfo/DetailedInfo';
-import ScrollTargetContext from 'ui/shared/pagination/ScrollTargetContext';
-import ScopedRouter from 'ui/shared/ScopedRouter';
+import OnePageSection from 'ui/shared/OnePageSection';
 
 import AddressActivityChart from './AddressActivityChart';
 import AddressCoinBalanceChart from './coinBalance/AddressCoinBalanceChart';
@@ -32,35 +30,6 @@ const TOKEN_TRANSFERS_ID = 'token_transfers';
 const ALWAYS_SHOWN_IDS = [ 'txs' ];
 
 const getId = (tab: TabItemRegular) => Array.isArray(tab.id) ? tab.id[0] : tab.id;
-const getSectionDomId = (id: string) => `address-section-${ id }`;
-
-interface SectionProps {
-  // id of the tab the section used to be: its content loads only when "its" tab is the open one
-  id: string;
-  title: React.ReactNode;
-  count?: number | null;
-  children: React.ReactNode;
-}
-
-const Section = ({ id, title, count, children }: SectionProps) => {
-  const ref = React.useRef<HTMLElement>(null);
-  const initialQuery = React.useMemo(() => ({ tab: id }), [ id ]);
-
-  return (
-    <Box as="section" ref={ ref } id={ getSectionDomId(id) } mt={{ base: 8, lg: 10 }} scrollMarginTop={ 4 }>
-      <HStack gap={ 2 } mb={ 4 } alignItems="baseline">
-        <Heading level="2">{ title }</Heading>
-        { typeof count === 'number' && <Box color="text.secondary" textStyle={{ base: 'sm', lg: 'md' }}>{ count.toLocaleString() }</Box> }
-      </HStack>
-      { /* each part keeps its own page, filters and sub-tab (ScopedRouter), and scrolls to its own heading */ }
-      <ScrollTargetContext.Provider value={ ref }>
-        <ScopedRouter keepParams={ KEEP_PARAMS } initialQuery={ initialQuery }>
-          { children }
-        </ScopedRouter>
-      </ScrollTargetContext.Provider>
-    </Box>
-  );
-};
 
 // RoxChain: the address page as one page instead of tabs.
 // At the top three boxes side by side: the overview (the details of the address and the token picker that filters
@@ -122,14 +91,15 @@ const AddressOnePage = ({ tabs, hash, isLoading }: Props) => {
       </Grid>
 
       { sections.map((tab) => (
-        <Section
+        <OnePageSection
           key={ getId(tab) }
           id={ getId(tab) }
+          keepParams={ KEEP_PARAMS }
           title={ typeof tab.title === 'function' ? tab.title() : tab.title }
           count={ tab.count }
         >
           { tab.component }
-        </Section>
+        </OnePageSection>
       )) }
     </AddressTokenFilterProvider>
   );
