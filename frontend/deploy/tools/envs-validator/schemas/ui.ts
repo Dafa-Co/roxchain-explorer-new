@@ -2,7 +2,7 @@ import * as yup from 'yup';
 import { CHAIN_INDICATOR_IDS, ChainIndicatorId, HeroBannerConfig, HeroBannerButtonState, HOME_STATS_WIDGET_IDS, HomeStatsWidgetId } from 'types/homepage';
 import { replaceQuotes } from 'configs/app/utils';
 import { getYupValidationErrorMessage, urlTest } from '../utils';
-import { NavigationLayout, NavigationPromoBannerConfig, NavItemExternal } from 'types/client/navigation';
+import { NavigationPromoBannerConfig, NavItemExternal } from 'types/client/navigation';
 import { FeaturedNetwork, NETWORK_GROUPS, NetworkExplorer } from 'types/networks';
 import { CustomLink, CustomLinksGroup } from 'types/footerLinks';
 import { COLOR_THEME_IDS } from 'types/settings';
@@ -143,7 +143,8 @@ export const navigationSchema = yup.object({
       .transform(replaceQuotes)
       .json()
       .of(yup.string()),
-    NEXT_PUBLIC_NAVIGATION_LAYOUT: yup.string<NavigationLayout>().oneOf([ 'horizontal', 'vertical' ]),
+    // RoxChain: no longer used (the header menu is the only layout); still accepted so an old setting does not stop the start
+    NEXT_PUBLIC_NAVIGATION_LAYOUT: yup.string().oneOf([ 'horizontal', 'vertical' ]),
     NEXT_PUBLIC_NAVIGATION_PROMO_BANNER_CONFIG: yup
       .mixed()
       .test('shape', 'Invalid schema were provided for NEXT_PUBLIC_NAVIGATION_PROMO_BANNER_CONFIG, it should be either object with img_url, text, bg_color, text_color, link_url or object with img_url and link_url', (data) => {

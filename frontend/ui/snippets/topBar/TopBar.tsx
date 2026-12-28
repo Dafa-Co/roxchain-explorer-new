@@ -19,8 +19,8 @@ const TopBar = () => {
       bgColor={{ _light: 'theme.topbar.bg._light', _dark: 'theme.topbar.bg._dark' }}
       borderBottomWidth="1px"
       borderColor="border.divider"
-      // RoxChain: with the header layout the badge and the settings are in the header on desktop
-      display={{ base: 'block', lg: config.UI.navigation.layout === 'horizontal' ? 'none' : 'block' }}
+      // RoxChain: on desktop the badge and the settings are in the header
+      display={{ base: 'block', lg: 'none' }}
       position="sticky"
       left={ 0 }
       width="100%"

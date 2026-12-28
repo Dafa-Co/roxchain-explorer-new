@@ -1,31 +1,20 @@
 import type { ContractCodeIde } from 'types/client/contract';
-import { type NavItemExternal, type NavigationLayout, type NavigationPromoBannerConfig } from 'types/client/navigation';
-import { HOME_STATS_WIDGET_IDS, type ChainIndicatorId, type HeroBannerConfig, type HomeStatsWidgetId } from 'types/homepage';
+import { type NavItemExternal, type NavigationPromoBannerConfig } from 'types/client/navigation';
+import type { ChainIndicatorId, HeroBannerConfig, HomeStatsWidgetId } from 'types/homepage';
 import type { NetworkExplorer } from 'types/networks';
 import type { ColorThemeId } from 'types/settings';
 import type { FontFamily } from 'types/ui';
 
 import { COLOR_THEMES, type ColorTheme } from 'lib/settings/colorTheme';
 
-import * as features from './features';
 import * as views from './ui/views';
 import { getEnvValue, getExternalAssetFilePath, parseEnvJson } from './utils';
 
-const homePageStats: Array<HomeStatsWidgetId> = (() => {
-  const parsedValue = parseEnvJson<Array<HomeStatsWidgetId>>(getEnvValue('NEXT_PUBLIC_HOMEPAGE_STATS'));
+// RoxChain: the explorer looks the same on every network, so the look is set here and not by envs
+const homePageStats: Array<HomeStatsWidgetId> = [ 'total_blocks', 'average_block_time', 'avg_tx_fee' ];
 
-  if (!Array.isArray(parsedValue)) {
-    const rollupFeature = features.rollup;
-
-    if (rollupFeature.isEnabled && [ 'zkEvm', 'zkSync', 'arbitrum' ].includes(rollupFeature.type)) {
-      return [ 'latest_batch', 'average_block_time', 'total_txs', 'wallet_addresses', 'gas_tracker' ];
-    }
-
-    return [ 'total_blocks', 'average_block_time', 'total_txs', 'wallet_addresses', 'gas_tracker' ];
-  }
-
-  return parsedValue.filter((item) => HOME_STATS_WIDGET_IDS.includes(item));
-})();
+// pages left out of the menus for now (they still open by their address); take a path out to show its link again
+const hiddenPages: Array<string> = [ '/txs', '/blocks', '/internal-txs', '/verified-contracts', '/tokens', '/token-transfers' ];
 
 const highlightedRoutes = (() => {
   const parsedValue = parseEnvJson<Array<string>>(getEnvValue('NEXT_PUBLIC_NAVIGATION_HIGHLIGHTED_ROUTES'));
@@ -54,9 +43,7 @@ const UI = Object.freeze({
     },
     highlightedRoutes,
     otherLinks: parseEnvJson<Array<NavItemExternal>>(getEnvValue('NEXT_PUBLIC_OTHER_LINKS')) || [],
-    layout: (getEnvValue('NEXT_PUBLIC_NAVIGATION_LAYOUT') || 'vertical') as NavigationLayout,
-    // RoxChain: pages left out of the menus (the pages themselves stay reachable by their address)
-    hiddenPages: parseEnvJson<Array<string>>(getEnvValue('NEXT_PUBLIC_NAVIGATION_HIDDEN_PAGES')) || [],
+    hiddenPages,
     promoBanner: navigationPromoBanner,
   },
   featuredNetworks: {
@@ -72,7 +59,8 @@ const UI = Object.freeze({
   homepage: {
     charts: parseEnvJson<Array<ChainIndicatorId>>(getEnvValue('NEXT_PUBLIC_HOMEPAGE_CHARTS')) || [],
     stats: homePageStats,
-    heroBanner: parseEnvJson<HeroBannerConfig>(getEnvValue('NEXT_PUBLIC_HOMEPAGE_HERO_BANNER_CONFIG')),
+    // RoxChain: the banner always uses the built-in brand look (see ui/home/HeroBanner)
+    heroBanner: null as HeroBannerConfig | null,
     // RoxChain: heading of the home page banner; defaults to "<network name> explorer"
     heroTitle: getEnvValue('NEXT_PUBLIC_HOMEPAGE_HERO_TITLE'),
     highlights: getExternalAssetFilePath('NEXT_PUBLIC_HOMEPAGE_HIGHLIGHTS_CONFIG'),
@@ -101,7 +89,8 @@ const UI = Object.freeze({
   hasContractAuditReports: getEnvValue('NEXT_PUBLIC_HAS_CONTRACT_AUDIT_REPORTS') === 'true' ? true : false,
   colorTheme: {
     'default': defaultColorTheme,
-    overrides: parseEnvJson<Record<string, unknown>>(getEnvValue('NEXT_PUBLIC_COLOR_THEME_OVERRIDES')) || {},
+    // RoxChain: the brand colors are built in (see toolkit/theme)
+    overrides: {} as Record<string, unknown>,
   },
   fonts: {
     heading: parseEnvJson<FontFamily>(getEnvValue('NEXT_PUBLIC_FONT_FAMILY_HEADING')),

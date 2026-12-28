@@ -16,7 +16,6 @@ const LayoutHome = ({ children }: Props) => {
         <Layout.NavBar/>
         <HeaderMobile hideSearchButton/>
         <Layout.MainArea>
-          <Layout.SideBar/>
           <Layout.MainColumn
             paddingTop={{ base: 3, lg: 6 }}
           >

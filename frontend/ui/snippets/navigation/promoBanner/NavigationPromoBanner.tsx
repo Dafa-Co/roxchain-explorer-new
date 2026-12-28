@@ -11,7 +11,6 @@ import NavigationPromoBannerContent from './NavigationPromoBannerContent';
 
 const PROMO_BANNER_CLOSED_HASH_KEY = 'nav-promo-banner-closed-hash';
 const promoBanner = config.UI.navigation.promoBanner;
-const isHorizontal = config.UI.navigation.layout === 'horizontal';
 
 type Props = {
   isCollapsed?: boolean;
@@ -20,7 +19,7 @@ type Props = {
 const NavigationPromoBanner = ({ isCollapsed }: Props) => {
   const isMobile = useIsMobile();
   const isXLScreen = useBreakpointValue({ base: false, xl: true });
-  const isHorizontalNavigation = isHorizontal && !isMobile;
+  const isHorizontalNavigation = !isMobile;
 
   const [ isShown, setIsShown ] = useState(false);
   const [ promoBannerHash, setPromoBannerHash ] = useState('');

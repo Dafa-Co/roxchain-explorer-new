@@ -1,6 +1,7 @@
-import config from 'configs/app';
+import React from 'react';
+
 import NavigationDesktop from 'ui/snippets/navigation/horizontal/NavigationDesktop';
 
-const EmptyComponent = () => null;
+const NavBar = () => <NavigationDesktop/>;
 
-export default config.UI.navigation.layout === 'horizontal' ? NavigationDesktop : EmptyComponent;
+export default React.memo(NavBar);

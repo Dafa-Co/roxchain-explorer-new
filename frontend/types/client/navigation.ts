@@ -31,8 +31,6 @@ export type NavGroupItem = NavItemCommon & {
   subItems: Array<NavItem> | Array<Array<NavItem>>;
 };
 
-export type NavigationLayout = 'vertical' | 'horizontal';
-
 export type NavigationPromoBannerConfig = {
   img_url: string;
   text: string;

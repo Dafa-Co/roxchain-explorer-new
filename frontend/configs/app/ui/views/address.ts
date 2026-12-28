@@ -33,12 +33,9 @@ const bech32Prefix = (() => {
   return value.length >= 1 && value.length <= 83 ? value : undefined;
 })();
 
+// RoxChain: set here, the same on every network
 const hiddenViews = (() => {
-  const parsedValue = parseEnvJson<Array<AddressViewId>>(getEnvValue('NEXT_PUBLIC_VIEWS_ADDRESS_HIDDEN_VIEWS')) || [];
-
-  if (!Array.isArray(parsedValue)) {
-    return undefined;
-  }
+  const parsedValue = [ 'top_accounts' ] as Array<AddressViewId>;
 
   const result = ADDRESS_VIEWS_IDS.reduce((result, item) => {
     result[item] = parsedValue.includes(item);

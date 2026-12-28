@@ -4,10 +4,8 @@ import { Box, Flex, Heading } from '@chakra-ui/react';
 import React from 'react';
 
 import config from 'configs/app';
-import RewardsButton from 'ui/rewards/RewardsButton';
 import SearchBar from 'ui/snippets/searchBar/SearchBarDesktop';
 import SearchBarMobile from 'ui/snippets/searchBar/SearchBarMobile';
-import UserProfileDesktop from 'ui/snippets/user/UserProfileDesktop';
 
 // RoxChain: navy-to-blue brand gradient with a soft glow and a faint grid
 export const BACKGROUND_DEFAULT = [
@@ -92,12 +90,6 @@ const HeroBanner = () => {
                 `${ config.chain.name } explorer`)
             }
           </Heading>
-          { config.UI.navigation.layout === 'vertical' && (
-            <Box display={{ base: 'none', lg: 'flex' }} gap={ 2 }>
-              { config.features.rewards.isEnabled && <RewardsButton variant="hero"/> }
-              <UserProfileDesktop buttonVariant="hero"/>
-            </Box>
-          ) }
         </Flex>
         <Box color={ textColor } opacity={ 0.75 } textStyle={{ base: 'sm', lg: 'md' }} mb={{ base: 4, lg: 6 }}>
           { HERO_SUBTITLE }
