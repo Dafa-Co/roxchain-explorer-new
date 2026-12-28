@@ -291,7 +291,6 @@ const SearchResultsPageContent = () => {
     <>
       <HeaderMobile onGoToSearchResults={ handleNavigateToResults }/>
       <Layout.MainArea>
-        <Layout.SideBar/>
         <Layout.MainColumn>
           <HeaderAlert/>
           <HeaderDesktop renderSearchBar={ renderSearchBar }/>

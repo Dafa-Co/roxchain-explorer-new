@@ -3,12 +3,9 @@ import { TX_ADDITIONAL_FIELDS_IDS, TX_FIELDS_IDS } from 'types/views/tx';
 
 import { getEnvValue, parseEnvJson } from 'configs/app/utils';
 
+// RoxChain: set here, the same on every network
 const hiddenFields = (() => {
-  const parsedValue = parseEnvJson<Array<TxFieldsId>>(getEnvValue('NEXT_PUBLIC_VIEWS_TX_HIDDEN_FIELDS')) || [];
-
-  if (!Array.isArray(parsedValue)) {
-    return undefined;
-  }
+  const parsedValue = [ 'gas_price', 'gas_fees', 'burnt_fees' ] as Array<TxFieldsId>;
 
   const result = TX_FIELDS_IDS.reduce((result, item) => {
     result[item] = parsedValue.includes(item);

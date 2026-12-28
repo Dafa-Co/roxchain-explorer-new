@@ -1,23 +1,18 @@
 import { HStack, Box } from '@chakra-ui/react';
 import React from 'react';
 
-import config from 'configs/app';
-import RewardsButton from 'ui/rewards/RewardsButton';
-import SearchBar from 'ui/snippets/searchBar/SearchBarDesktop';
-import UserProfileDesktop from 'ui/snippets/user/UserProfileDesktop';
-
 type Props = {
   renderSearchBar?: () => React.ReactNode;
 };
 
 const HeaderDesktop = ({ renderSearchBar }: Props) => {
 
-  // RoxChain: with the header layout the search field is in the header, except on pages that bring their own
-  if (config.UI.navigation.layout === 'horizontal' && !renderSearchBar) {
+  // RoxChain: the search field is in the header, except on pages that bring their own
+  if (!renderSearchBar) {
     return null;
   }
 
-  const searchBar = renderSearchBar ? renderSearchBar() : <SearchBar/>;
+  const searchBar = renderSearchBar();
 
   return (
     <HStack
@@ -31,12 +26,6 @@ const HeaderDesktop = ({ renderSearchBar }: Props) => {
       <Box width="100%">
         { searchBar }
       </Box>
-      { config.UI.navigation.layout === 'vertical' && (
-        <Box display="flex" gap={ 2 } flexShrink={ 0 }>
-          { config.features.rewards.isEnabled && <RewardsButton/> }
-          <UserProfileDesktop buttonVariant="header"/>
-        </Box>
-      ) }
     </HStack>
   );
 };

@@ -5,9 +5,9 @@ import useNavItems, { isGroupItem } from 'lib/hooks/useNavItems';
 import useIsAuth from 'ui/snippets/auth/useIsAuth';
 
 import NavigationPromoBanner from '../promoBanner/NavigationPromoBanner';
-import NavLink from '../vertical/NavLink';
-import NavLinkRewards from '../vertical/NavLinkRewards';
-import NavSection from '../vertical/NavSection';
+import NavLink from './NavLink';
+import NavLinkRewards from './NavLinkRewards';
+import NavSection from './NavSection';
 
 interface Props {
   onNavLinkClick?: () => void;
