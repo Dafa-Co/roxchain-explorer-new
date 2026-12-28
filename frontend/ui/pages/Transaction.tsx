@@ -11,7 +11,6 @@ import throwOnResourceLoadError from 'lib/errors/throwOnResourceLoadError';
 import getQueryParamString from 'lib/router/getQueryParamString';
 import useEtherscanRedirects from 'lib/router/useEtherscanRedirects';
 import { publicClient } from 'lib/web3/client';
-import RoutedTabs from 'toolkit/components/RoutedTabs/RoutedTabs';
 import isCustomAppError from 'ui/shared/AppError/isCustomAppError';
 import EntityTags from 'ui/shared/EntityTags/EntityTags';
 import PageTitle from 'ui/shared/Page/PageTitle';
@@ -24,6 +23,7 @@ import TxDetailsWrapped from 'ui/tx/TxDetailsWrapped';
 import TxFHEOperations from 'ui/tx/TxFHEOperations';
 import TxInternals from 'ui/tx/TxInternals';
 import TxLogs from 'ui/tx/TxLogs';
+import TxOnePage from 'ui/tx/TxOnePage';
 import TxRawTrace from 'ui/tx/TxRawTrace';
 import TxState from 'ui/tx/TxState';
 import TxSubHeading from 'ui/tx/TxSubHeading';
@@ -136,7 +136,8 @@ const TransactionPageContent = () => {
         contentAfter={ tags }
         secondRow={ titleSecondRow }
       />
-      <RoutedTabs tabs={ tabs } isLoading={ !txQuery.isFetchedAfterMount }/>
+      { /* RoxChain: one page instead of tabs */ }
+      <TxOnePage tabs={ tabs } txQuery={ txQuery } hasSummary={ !showDegradedView && !isError }/>
     </AddressHighlightProvider>
   );
 };
