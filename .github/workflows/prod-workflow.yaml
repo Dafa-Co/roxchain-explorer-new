@@ -3,9 +3,15 @@ name: Deploy production explorer
 # Production is deployed by hand only: Actions → "Deploy production explorer" → Run workflow, from main.
 # The deploy job then waits for a reviewer of the `production` environment.
 #
-#   build-backend ─┐  (build role: push to the two ECR repositories, nothing else)
-#   build-frontend ┴─ deploy  (deploy role: describe the cluster; in Kubernetes only the
-#                              explorer-deployer Role in namespace roxchain-explorer)
+#   build-backend  (amd64, arm64) ─ backend-image  ─┐  (build role: push to the two ECR repositories,
+#   build-frontend (amd64, arm64) ─ frontend-image ─┴─ deploy                      nothing else)
+#                                                       (deploy role: describe the cluster; in Kubernetes
+#                                                        only the explorer-deployer Role in namespace
+#                                                        roxchain-explorer)
+#
+# Every image is built natively for amd64 and arm64, then the two are joined under one multi-arch tag.
+# The cluster pulls the one that matches the node, so the same digest runs on the amd64 app nodes and on
+# the arm64 (Graviton) Besu nodes.
 #
 # One-time setup (namespace, RBAC, IAM roles, ECR repositories, secret, ingress): k8s/prod/bootstrap/README.md
 
@@ -30,19 +36,30 @@ env:
   DEPLOY_ROLE: arn:aws:iam::780202038201:role/gh-roxchain-explorer-new-prod-deploy-role
 
 jobs:
-  # Each image is tagged with the git tree hash of its source folder (src-<hash of backend/ or
-  # frontend/>). A run where that folder did not change finds the tag in ECR and reuses the image
-  # (already scanned when it was pushed) instead of building it again: a backend-only change does
-  # not rebuild the frontend, and the reverse. The repositories have immutable tags.
+  # Tags are based on the git tree hash of the source folder (src-<hash of backend/ or frontend/>):
+  #   src-<hash>-amd64, src-<hash>-arm64   one image per architecture (built and scanned here)
+  #   src-<hash>-multi                     the two joined; this is the digest that is deployed
+  # A run where that folder did not change finds the tags in ECR and reuses the images (already scanned
+  # when they were pushed) instead of building them again: a backend-only change does not rebuild the
+  # frontend, and the reverse. The repositories have immutable tags.
+  # The older single-arch tags (src-<hash> without a suffix) are left as they are; they are never reused.
   build-backend:
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     permissions:
       contents: read
       id-token: write
-    outputs:
-      digest: ${{ steps.digest.outputs.digest }}
+    env:
+      ARCH: ${{ matrix.arch }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -56,7 +73,7 @@ jobs:
       - name: Look for an image of this source
         id: existing
         run: |
-          TAG="src-$(git rev-parse HEAD:backend)"
+          TAG="src-$(git rev-parse HEAD:backend)-$ARCH"
           echo "TAG=$TAG" >> "$GITHUB_ENV"
           DIGEST=$(aws ecr describe-images --repository-name "$BACKEND_REPO" \
             --image-ids imageTag="$TAG" --query 'imageDetails[0].imageDigest' --output text 2>/dev/null || true)
@@ -83,14 +100,19 @@ jobs:
         with:
           context: backend
           file: backend/docker/Dockerfile
+          # native build on this runner's architecture, no emulation
+          platforms: linux/${{ matrix.arch }}
+          # a plain image, so the join step below combines exactly two manifests
+          provenance: false
           # APK_REFRESH: fresh OS package fixes on every run, not the cached layer
           build-args: |
             RELEASE_VERSION=${{ steps.version.outputs.version }}
             APK_REFRESH=${{ github.run_id }}
           load: true
           tags: ${{ env.ECR_REGISTRY }}/${{ env.BACKEND_REPO }}:${{ env.TAG }}
-          cache-from: type=gha,scope=prod-backend
-          cache-to: type=gha,scope=prod-backend,mode=max
+          # one cache per architecture, so the two builds never overwrite each other's layers
+          cache-from: type=gha,scope=prod-backend-${{ matrix.arch }}
+          cache-to: type=gha,scope=prod-backend-${{ matrix.arch }},mode=max
 
       # an image with a fixable critical/high vulnerability or an embedded secret never reaches ECR
       - name: Scan backend image
@@ -115,18 +137,12 @@ jobs:
         if: steps.existing.outputs.found != 'true'
         run: docker push "$ECR_REGISTRY/$BACKEND_REPO:$TAG"
 
-      - name: Read image digest
-        id: digest
-        run: |
-          DIGEST=$(aws ecr describe-images --repository-name "$BACKEND_REPO" \
-            --image-ids imageTag="$TAG" --query 'imageDetails[0].imageDigest' --output text)
-          [[ "$DIGEST" == sha256:* ]] || { echo "no digest for $BACKEND_REPO:$TAG"; exit 1; }
-          echo "digest=$DIGEST" >> "$GITHUB_OUTPUT"
-
-  build-frontend:
+  # joins src-<hash>-amd64 and src-<hash>-arm64 into src-<hash>-multi
+  backend-image:
+    needs: build-backend
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 15
     permissions:
       contents: read
       id-token: write
@@ -142,10 +158,80 @@ jobs:
           role-to-assume: ${{ env.BUILD_ROLE }}
           aws-region: ${{ env.AWS_REGION }}
 
+      - name: Look for a multi-arch image of this source
+        id: existing
+        run: |
+          SRC="src-$(git rev-parse HEAD:backend)"
+          echo "SRC=$SRC" >> "$GITHUB_ENV"
+          DIGEST=$(aws ecr describe-images --repository-name "$BACKEND_REPO" \
+            --image-ids imageTag="$SRC-multi" --query 'imageDetails[0].imageDigest' --output text 2>/dev/null || true)
+          if [[ "$DIGEST" == sha256:* ]]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+            echo "$BACKEND_REPO:$SRC-multi already exists, reusing it ($DIGEST)"
+          fi
+
+      - uses: aws-actions/amazon-ecr-login@03f1aad4c6c7ffd436567f42f9384779290529bd # v2.1.7
+        if: steps.existing.outputs.found != 'true'
+
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+        if: steps.existing.outputs.found != 'true'
+
+      - name: Join the amd64 and arm64 images
+        if: steps.existing.outputs.found != 'true'
+        run: |
+          docker buildx imagetools create \
+            --tag "$ECR_REGISTRY/$BACKEND_REPO:$SRC-multi" \
+            "$ECR_REGISTRY/$BACKEND_REPO:$SRC-amd64" \
+            "$ECR_REGISTRY/$BACKEND_REPO:$SRC-arm64"
+
+      # never deploy a tag that is missing one of the two architectures
+      - name: Check both architectures are in it
+        run: |
+          ARCHS=$(aws ecr batch-get-image --repository-name "$BACKEND_REPO" --image-ids imageTag="$SRC-multi" \
+            --accepted-media-types application/vnd.oci.image.index.v1+json application/vnd.docker.distribution.manifest.list.v2+json \
+            --query 'images[0].imageManifest' --output text | jq -r '[.manifests[].platform | select(.os == "linux") | .architecture] | sort | join(",")')
+          echo "architectures in $BACKEND_REPO:$SRC-multi: $ARCHS"
+          [[ "$ARCHS" == "amd64,arm64" ]] || { echo "expected amd64,arm64"; exit 1; }
+
+      - name: Read image digest
+        id: digest
+        run: |
+          DIGEST=$(aws ecr describe-images --repository-name "$BACKEND_REPO" \
+            --image-ids imageTag="$SRC-multi" --query 'imageDetails[0].imageDigest' --output text)
+          [[ "$DIGEST" == sha256:* ]] || { echo "no digest for $BACKEND_REPO:$SRC-multi"; exit 1; }
+          echo "digest=$DIGEST" >> "$GITHUB_OUTPUT"
+
+  build-frontend:
+    if: github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
+        with:
+          role-to-assume: ${{ env.BUILD_ROLE }}
+          aws-region: ${{ env.AWS_REGION }}
+
       - name: Look for an image of this source
         id: existing
         run: |
-          TAG="src-$(git rev-parse HEAD:frontend)"
+          TAG="src-$(git rev-parse HEAD:frontend)-$ARCH"
           echo "TAG=$TAG" >> "$GITHUB_ENV"
           DIGEST=$(aws ecr describe-images --repository-name "$FRONTEND_REPO" \
             --image-ids imageTag="$TAG" --query 'imageDetails[0].imageDigest' --output text 2>/dev/null || true)
@@ -165,14 +251,19 @@ jobs:
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           context: frontend
+          # native build on this runner's architecture, no emulation
+          platforms: linux/${{ matrix.arch }}
+          # a plain image, so the join step below combines exactly two manifests
+          provenance: false
           # APK_REFRESH: fresh OS package fixes on every run, not the cached layer
           build-args: |
             GIT_COMMIT_SHA=${{ github.sha }}
             APK_REFRESH=${{ github.run_id }}
           load: true
           tags: ${{ env.ECR_REGISTRY }}/${{ env.FRONTEND_REPO }}:${{ env.TAG }}
-          cache-from: type=gha,scope=prod-frontend
-          cache-to: type=gha,scope=prod-frontend,mode=max
+          # one cache per architecture, so the two builds never overwrite each other's layers
+          cache-from: type=gha,scope=prod-frontend-${{ matrix.arch }}
+          cache-to: type=gha,scope=prod-frontend-${{ matrix.arch }},mode=max
 
       - name: Scan frontend image
         if: steps.existing.outputs.found != 'true'
@@ -196,16 +287,72 @@ jobs:
         if: steps.existing.outputs.found != 'true'
         run: docker push "$ECR_REGISTRY/$FRONTEND_REPO:$TAG"
 
+  # joins src-<hash>-amd64 and src-<hash>-arm64 into src-<hash>-multi
+  frontend-image:
+    needs: build-frontend
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      digest: ${{ steps.digest.outputs.digest }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
+        with:
+          role-to-assume: ${{ env.BUILD_ROLE }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Look for a multi-arch image of this source
+        id: existing
+        run: |
+          SRC="src-$(git rev-parse HEAD:frontend)"
+          echo "SRC=$SRC" >> "$GITHUB_ENV"
+          DIGEST=$(aws ecr describe-images --repository-name "$FRONTEND_REPO" \
+            --image-ids imageTag="$SRC-multi" --query 'imageDetails[0].imageDigest' --output text 2>/dev/null || true)
+          if [[ "$DIGEST" == sha256:* ]]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+            echo "$FRONTEND_REPO:$SRC-multi already exists, reusing it ($DIGEST)"
+          fi
+
+      - uses: aws-actions/amazon-ecr-login@03f1aad4c6c7ffd436567f42f9384779290529bd # v2.1.7
+        if: steps.existing.outputs.found != 'true'
+
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+        if: steps.existing.outputs.found != 'true'
+
+      - name: Join the amd64 and arm64 images
+        if: steps.existing.outputs.found != 'true'
+        run: |
+          docker buildx imagetools create \
+            --tag "$ECR_REGISTRY/$FRONTEND_REPO:$SRC-multi" \
+            "$ECR_REGISTRY/$FRONTEND_REPO:$SRC-amd64" \
+            "$ECR_REGISTRY/$FRONTEND_REPO:$SRC-arm64"
+
+      # never deploy a tag that is missing one of the two architectures
+      - name: Check both architectures are in it
+        run: |
+          ARCHS=$(aws ecr batch-get-image --repository-name "$FRONTEND_REPO" --image-ids imageTag="$SRC-multi" \
+            --accepted-media-types application/vnd.oci.image.index.v1+json application/vnd.docker.distribution.manifest.list.v2+json \
+            --query 'images[0].imageManifest' --output text | jq -r '[.manifests[].platform | select(.os == "linux") | .architecture] | sort | join(",")')
+          echo "architectures in $FRONTEND_REPO:$SRC-multi: $ARCHS"
+          [[ "$ARCHS" == "amd64,arm64" ]] || { echo "expected amd64,arm64"; exit 1; }
+
       - name: Read image digest
         id: digest
         run: |
           DIGEST=$(aws ecr describe-images --repository-name "$FRONTEND_REPO" \
-            --image-ids imageTag="$TAG" --query 'imageDetails[0].imageDigest' --output text)
-          [[ "$DIGEST" == sha256:* ]] || { echo "no digest for $FRONTEND_REPO:$TAG"; exit 1; }
+            --image-ids imageTag="$SRC-multi" --query 'imageDetails[0].imageDigest' --output text)
+          [[ "$DIGEST" == sha256:* ]] || { echo "no digest for $FRONTEND_REPO:$SRC-multi"; exit 1; }
           echo "digest=$DIGEST" >> "$GITHUB_OUTPUT"
 
   deploy:
-    needs: [build-backend, build-frontend]
+    needs: [backend-image, frontend-image]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -218,8 +365,8 @@ jobs:
       contents: read
       id-token: write
     env:
-      BACKEND_DIGEST: ${{ needs.build-backend.outputs.digest }}
-      FRONTEND_DIGEST: ${{ needs.build-frontend.outputs.digest }}
+      BACKEND_DIGEST: ${{ needs.backend-image.outputs.digest }}
+      FRONTEND_DIGEST: ${{ needs.frontend-image.outputs.digest }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
